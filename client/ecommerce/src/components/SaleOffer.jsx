@@ -82,48 +82,51 @@ const SaleOffer = ({
   }
 
   return (
-    <div className="sale-offer">
-      <div className="container container-full">
-        <div className="sale-offer__content flx-between position-relative">
-          <div className="sale-offer__countdown">
-            <div className="countdown">
-              <div className="day">
-                <span className="num">{timeLeft.days}</span>
-                <span className="word">Days</span>
+    <div className='sale-offer'>
+      <div className='container container-full'>
+        <div className='sale-offer__content flx-between position-relative'>
+          <div className='sale-offer__countdown'>
+            <div className='countdown'>
+              <div className='day'>
+                <span className='num'>{timeLeft.days}</span>
+                <span className='word'>Days</span>
               </div>
-              <div className="hour">
-                <span className="num">{timeLeft.hours}</span>
-                <span className="word">Hours</span>
+              <div className='hour'>
+                <span className='num'>{timeLeft.hours}</span>
+                <span className='word'>Hours</span>
               </div>
-              <div className="min">
-                <span className="num">{timeLeft.minutes}</span>
-                <span className="word">Min</span>
+              <div className='min'>
+                <span className='num'>{timeLeft.minutes}</span>
+                <span className='word'>Min</span>
               </div>
-              <div className="sec">
-                <span className="num">{timeLeft.seconds}</span>
-                <span className="word">Sec</span>
+              <div className='sec'>
+                <span className='num'>{timeLeft.seconds}</span>
+                <span className='word'>Sec</span>
               </div>
             </div>
           </div>
-          <div className="sale-offer__discount flx-align gap-2">
-            <span className="sale-offer__text text-heading text-capitalize">
+          <div className='sale-offer__discount flx-align gap-2'>
+            <span className='sale-offer__text text-heading text-capitalize'>
               New Year Flash Sale Offer
             </span>
-            <strong className="sale-offer__qty text-heading font-heading">
+            <strong className='sale-offer__qty text-heading font-heading'>
               45% OFF
             </strong>
-            <Link to="/all-products" className="btn btn-sm btn-white pill fw-500">
+            <Link
+              to='/all-products'
+              className='btn btn-sm btn-white pill fw-500'
+            >
               Shop Now
             </Link>
           </div>
-          <div className="sale-offer__button">
+          <div className='sale-offer__button'>
             <button
-              type="button"
-              className="sale-offer__close text-heading"
+              type='button'
+              className='sale-offer__close text-heading'
               onClick={showControl}
-              aria-label="Close sale offer"
+              aria-label='Close sale offer'
             >
-              <i className="las la-times" />
+              <i className='las la-times' />
             </button>
           </div>
         </div>

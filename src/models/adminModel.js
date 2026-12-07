@@ -28,11 +28,11 @@ const DataSchema = new mongoose.Schema(
 );
 
 DataSchema.pre("save", async function () {
-  // If the password hasn't been modified, skip hashing (e.g., when updating profile info)
-  if (!this.isModified("password")) return;
-  
-  // Hash the password with a salt rounds value of 10
-  this.password = await bcrypt.hash(this.password, 10);
+    // If the password hasn't been modified, skip hashing (e.g., when updating profile info)
+    if (!this.isModified("password")) return;
+
+    // Hash the password with a salt rounds value of 10
+    this.password = await bcrypt.hash(this.password, 10);
 });
 
 const adminModel = mongoose.model("admins", DataSchema);

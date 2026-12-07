@@ -4,18 +4,27 @@ const { randomUUID } = require("crypto");
 const fileModel = require("../models/fileModel.js");
 const getCloudinary = require("../config/cloudinary.js");
 
+const EXTENSION_BY_MIME_TYPE = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+};
+
 const uploadBuffer = (cloudinary, buffer, filename) =>
     new Promise((resolve, reject) => {
+        const publicId = filename.replace(/\.[^.]+$/, "");
+
         const stream = cloudinary.uploader.upload_stream(
             {
                 folder: "intellig-ecommerce",
-                public_id: filename,
+                public_id: publicId,
                 overwrite: false,
                 resource_type: "image",
             },
             (error, result) => {
                 if (error) {
-                    reject(error);
+                    reject(error.error || error);
                 } else if (!result?.public_id || !result?.secure_url) {
                     reject(new Error("Cloudinary returned an incomplete upload result."));
                 } else {
@@ -40,16 +49,16 @@ exports.fileUpload = async (req, res) => {
             });
         }
 
+        const extension = EXTENSION_BY_MIME_TYPE[req.file.mimetype];
+        if (!extension) {
+            return res.status(400).json({
+                success: false,
+                message: "Unsupported image format. Please upload JPG, PNG, WEBP, or GIF.",
+            });
+        }
+
         cloudinary = getCloudinary();
-        const extensionByMimeType = {
-            "image/jpeg": ".jpg",
-            "image/png": ".png",
-            "image/webp": ".webp",
-            "image/gif": ".gif",
-        };
-        const filename = `api-img-${Date.now()}-${randomUUID()}${
-            extensionByMimeType[req.file.mimetype]
-        }`;
+        const filename = `api-img-${Date.now()}-${randomUUID()}${extension}`;
 
         uploadedFile = await uploadBuffer(
             cloudinary,
@@ -83,10 +92,18 @@ exports.fileUpload = async (req, res) => {
             }
         }
 
-        console.error("File upload failed:", error.message);
-        return res.status(500).json({
+        const cloudinaryStatus = error?.http_code;
+        const accessDenied = cloudinaryStatus === 403;
+
+        console.error("File upload failed:", {
+            message: error?.message,
+            http_code: cloudinaryStatus,
+        });
+        return res.status(accessDenied ? 502 : 500).json({
             success: false,
-            message: "File upload failed. Check the server configuration and logs.",
+            message: accessDenied
+                ? "Cloudinary denied this upload. Verify that the configured cloud name, API key, and API secret belong together and that the account permits uploads."
+                : "File upload failed. Check the server configuration and logs.",
         });
     }
 };
