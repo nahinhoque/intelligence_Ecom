@@ -6,8 +6,6 @@
 - **Super Admin dashboard:** [Open the admin sign-in](https://intelligenceecommerceshop.onrender.com/super-admin/)
 - **Super Admin walkthrough:** [Watch the video demo](https://github.com/user-attachments/assets/dd8fa34e-f6e3-41e2-b43c-899d861f1d8a)
 
-The Super Admin dashboard requires an admin account; there is no public admin sign-up. Share demo credentials separately if recruiters need hands-on access.
-
 A Musical Instruments e-commerce application with a customer storefront, a protected administration dashboard, and a REST API. The Node.js/Express server connects to MongoDB, stores product images in Cloudinary, and integrates with SSLCommerz for checkout and payment notifications.
 
 ## Contents
