@@ -1,5 +1,18 @@
 export const baseURL = "/api/v1";
 export const baseURLFile = "/api/v1/get-file";
+export const resolveFileUrl = (file) => {
+  const value = typeof file === "string" ? file.trim() : "";
+
+  if (!value) {
+    return "/assets/images/icons/camera-two.svg";
+  }
+
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  return `${baseURLFile}/${encodeURIComponent(value)}`;
+};
 
 /*
 

@@ -4,7 +4,8 @@ import categoryStore from "../store/categoryStore";
 import { useEffect, useState } from "react";
 import { DeleteAlert, ErrorToast, IsEmpty } from "../helper/helper";
 import Skeleton from "react-loading-skeleton";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
+import fileStore from "../store/fileStore";
 const Category = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -27,6 +28,13 @@ const Category = () => {
     category_name: "",
     category_img: "",
   });
+  const [editData, setEditData] = useState({
+    category_name: "",
+    category_img: "",
+  });
+  const [categoryImageFile, setCategoryImageFile] = useState(null);
+  const [editImageFile, setEditImageFile] = useState(null);
+  const { fileUploadRequest, fileUploadLoading } = fileStore();
 
   // all Category
   useEffect(() => {
@@ -36,18 +44,37 @@ const Category = () => {
   }, [allCategoryRequest, page_no]);
 
   // Validation rules
-  const validations = [
-    { field: data.category_name, message: "Category name is required!" },
-    { field: data.category_img, message: "Category image is required!" },
-  ];
-
   let categorySubmit = async () => {
-    for (const { field, message } of validations) {
-      if (IsEmpty(field)) {
-        return ErrorToast(message);
-      }
+    if (IsEmpty(data.category_name)) {
+      return ErrorToast("Category name is required!");
     }
-    await createCategoryRequest(data);
+
+    let categoryImageUrl = data.category_img;
+    if (categoryImageFile) {
+      const uploadedFile = await fileUploadRequest(categoryImageFile);
+      if (!uploadedFile?.secureUrl) {
+        return;
+      }
+
+      categoryImageUrl = uploadedFile.secureUrl;
+      setData((current) => ({ ...current, category_img: categoryImageUrl }));
+      setCategoryImageFile(null);
+    }
+
+    if (!categoryImageUrl) {
+      return ErrorToast("Please choose a category image to upload.");
+    }
+
+    const created = await createCategoryRequest({
+      ...data,
+      category_img: categoryImageUrl,
+    });
+    if (!created) {
+      return;
+    }
+
+    setData({ category_name: "", category_img: "" });
+    setCategoryImageFile(null);
     await allCategoryRequest(per_page, page_no);
   };
 
@@ -73,16 +100,32 @@ const Category = () => {
     let res = await singleCategoryRequest(_id);
     if (res) {
       setId(res?._id);
-      setData({
+      setEditData({
         category_name: res?.category_name,
         category_img: res?.category_img,
       });
+      setEditImageFile(null);
     }
   };
 
   // update Category
   let updateCategory = async () => {
-    let res = await updateCategoryRequest(_id, data);
+    let categoryImageUrl = editData.category_img;
+    if (editImageFile) {
+      const uploadedFile = await fileUploadRequest(editImageFile);
+      if (!uploadedFile?.secureUrl) {
+        return;
+      }
+
+      categoryImageUrl = uploadedFile.secureUrl;
+      setEditData((current) => ({ ...current, category_img: categoryImageUrl }));
+      setEditImageFile(null);
+    }
+
+    let res = await updateCategoryRequest(_id, {
+      ...editData,
+      category_img: categoryImageUrl,
+    });
     if (res) {
       await allCategoryRequest(per_page, page_no);
     }
@@ -126,28 +169,31 @@ const Category = () => {
                           </div>
                           <div className='col-md-6'>
                             <label className='form-label mb-2 font-18 font-heading fw-600'>
-                              Image Single
+                              Category image
                             </label>
                             <input
                               onChange={(e) =>
-                                setData({
-                                  ...data,
-                                  category_img: e.target.value,
-                                })
+                                setCategoryImageFile(e.target.files?.[0] || null)
                               }
-                              type='text'
+                              type='file'
+                              accept='image/jpeg,image/png,image/webp,image/gif'
                               className='common-input border'
                             />
+                            <small className='text-muted'>
+                              The image uploads to Cloudinary when you create the category.
+                            </small>
                           </div>
 
                           <div className='col-sm-12 text-end'>
                             <button
                               onClick={categorySubmit}
-                              disabled={createCategoryLoading}
+                              disabled={createCategoryLoading || fileUploadLoading}
                               className='btn btn-main btn-lg pill mt-4 '
                             >
-                              {createCategoryLoading
-                                ? "Loading..."
+                              {fileUploadLoading
+                                ? "Uploading image..."
+                                : createCategoryLoading
+                                ? "Creating..."
                                 : "Create Category"}
                             </button>
                           </div>
@@ -197,8 +243,13 @@ const Category = () => {
                                 <td>
                                   <div className='img-100'>
                                     <img
-                                      src={`${baseURLFile}/${item?.category_img}`}
-                                      alt=''
+                                      src={resolveFileUrl(item?.category_img)}
+                                      alt={`${item?.category_name || "Category"} image`}
+                                      onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src =
+                                          "/assets/images/icons/camera-two.svg";
+                                      }}
                                     />
                                   </div>
                                 </td>
@@ -287,31 +338,31 @@ const Category = () => {
                               </label>
                               <input
                                 onChange={(e) =>
-                                  setData({
-                                    ...data,
+                                  setEditData({
+                                    ...editData,
                                     category_name: e.target.value,
                                   })
                                 }
-                                value={data.category_name}
+                                value={editData.category_name}
                                 type='text'
                                 className='common-input border'
                               />
                             </div>
                             <div className='col-md-6'>
                               <label className='form-label mb-2 font-18 font-heading fw-600'>
-                                Image Single
+                                Replace category image
                               </label>
                               <input
                                 onChange={(e) =>
-                                  setData({
-                                    ...data,
-                                    category_img: e.target.value,
-                                  })
+                                  setEditImageFile(e.target.files?.[0] || null)
                                 }
-                                value={data.category_img}
-                                type='text'
+                                type='file'
+                                accept='image/jpeg,image/png,image/webp,image/gif'
                                 className='common-input border'
                               />
+                              <small className='text-muted'>
+                                Current image: {editData.category_img}
+                              </small>
                             </div>
                           </div>
                         </div>

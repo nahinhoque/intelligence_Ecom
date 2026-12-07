@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Slider from "react-slick";
 import categoryStore from "../store/categoryStore";
 import { useEffect } from "react";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 
 const PopularOne = () => {
   let { allCategory, allCategoryRequest } = categoryStore();
@@ -86,7 +86,15 @@ const PopularOne = () => {
                   className='popular-item w-100'
                 >
                   <span className='popular-item__icon'>
-                    <img src={`${baseURLFile}/${item?.category_img}`} alt='' />{" "}
+                    <img
+                      src={resolveFileUrl(item?.category_img)}
+                      alt={`${item?.category_name || "Category"} category`}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src =
+                          "/assets/images/icons/camera-two.svg";
+                      }}
+                    />{" "}
                   </span>
                   <h6 className='popular-item__title font-18'>
                     {item?.category_name}

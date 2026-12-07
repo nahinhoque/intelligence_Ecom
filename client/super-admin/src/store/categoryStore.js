@@ -24,8 +24,10 @@ const categoryStore = create((set) => ({
         return false;
       }
     } catch (error) {
-      console.log(error);
-      ErrorToast("Something went wrong");
+      console.error("Category creation failed:", error);
+      ErrorToast(
+        error?.response?.data?.message || "Category creation failed. Please try again."
+      );
       set({ createCategoryLoading: false });
       return false;
     }

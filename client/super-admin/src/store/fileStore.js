@@ -21,9 +21,16 @@ const fileStore = create((set) => ({
       });
 
       if (res?.data?.success === true) {
+        const uploadedFile = res?.data?.data;
+        if (!uploadedFile?.secureUrl) {
+          set({ fileUploadLoading: false });
+          ErrorToast("Upload succeeded but no Cloudinary URL was returned.");
+          return false;
+        }
+
         set({ fileUploadLoading: false });
         SuccessToast(res?.data?.message || "File uploaded successfully");
-        return true;
+        return uploadedFile;
       } else {
         set({ fileUploadLoading: false });
         ErrorToast(res?.data?.message || "Upload failed");
