@@ -190,3 +190,50 @@
     animation-duration: 1400ms;
   }
 }
+
+[data-theme="light"] .ai-search-card {
+  border-color: #39445b;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(114, 81, 255, 0.2), transparent 38%),
+    linear-gradient(135deg, #20283a 0%, #252d43 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] .ai-search-card.is-active {
+  border-color: rgba(159, 141, 255, 0.72);
+  box-shadow: 0 14px 34px rgba(35, 25, 95, 0.35);
+}
+
+[data-theme="light"] .ai-search-card__title {
+  color: #f3f4f6;
+}
+
+[data-theme="light"] .ai-search-card__intro p {
+  color: #c3ccda;
+}
+
+[data-theme="light"] .ai-search-card__privacy {
+  color: #aeb9c8;
+}
+
+[data-theme="light"] .ai-search-suggestion {
+  border-color: #46516a;
+  background: #171f30;
+  color: #e0e6ef;
+}
+
+[data-theme="light"] .ai-search-suggestion:hover:not(:disabled) {
+  border-color: #9f8dff;
+  background: #343052;
+  color: #fff;
+}
+
+[data-theme="light"] .ai-search-submit {
+  background: linear-gradient(105deg, #087f9d 0%, #4347c5 52%, #6330b5 100%);
+  color: #fff;
+}
+
+[data-theme="light"] .ai-search-submit:disabled {
+  filter: saturate(0.75);
+  opacity: 0.82;
+}

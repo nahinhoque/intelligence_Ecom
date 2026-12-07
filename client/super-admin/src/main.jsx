@@ -7,6 +7,7 @@ import "slick-carousel/slick/slick-theme.css";
 import "react-datepicker/dist/react-datepicker.css";
 import "react-loading-skeleton/dist/skeleton.css";
 import "react-quill-new/dist/quill.snow.css";
+import "./darkModeTheme.css";
 import App from "./App.jsx";
 import { ToastContainer } from "react-toastify";
 

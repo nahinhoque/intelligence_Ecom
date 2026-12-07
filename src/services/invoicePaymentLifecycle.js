@@ -4,8 +4,8 @@ const invoiceModel = require("../models/invoiceModel.js");
 const invoiceProductModel = require("../models/invoiceProductModel.js");
 const productModel = require("../models/productModel.js");
 
-class InventoryUnavailableError extends Error {}
-class OrderAlreadyCancelledError extends Error {}
+class InventoryUnavailableError extends Error { }
+class OrderAlreadyCancelledError extends Error { }
 
 const groupQuantities = (items) => {
     const quantities = new Map();

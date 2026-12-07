@@ -1,0 +1,62 @@
+[data-theme="light"] .sidebar-list__link.activePage {
+  background: #4f46e5 !important;
+  color: #fff !important;
+}
+
+[data-theme="light"] .sidebar-list__item:hover .sidebar-list__link {
+  background: #293247 !important;
+  color: #f3f4f6 !important;
+}
+
+[data-theme="light"] .sidebar-list__link.activePage .text {
+  color: inherit;
+}
+
+[data-theme="light"] .dashboard .user-card {
+  border: 1px solid #343e52 !important;
+  background: #20283a !important;
+  color: #f3f4f6;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2) !important;
+}
+
+[data-theme="light"] .dashboard .user-card .text-secondary {
+  color: #b8c2d0 !important;
+}
+
+[data-theme="light"] .dashboard .user-card .number {
+  color: #f3f4f6;
+}
+
+[data-theme="light"] .dashboard .user-profile__button .user-profile__thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #536078;
+  background: #29344a;
+  color: #f3f4f6;
+}
+
+[data-theme="light"] .dashboard .user-profile__button:hover .user-profile__thumb,
+[data-theme="light"] .dashboard .user-profile__button:focus-visible .user-profile__thumb {
+  border-color: #d7b36c;
+  background: #343044;
+  color: #f3f4f6;
+}
+
+[data-theme="light"] .dashboard .icon-btn {
+  border: 1px solid #3b465c;
+  color: #f3f4f6 !important;
+}
+
+[data-theme="light"] .dashboard .icon-btn.arrow-icon img {
+  filter: brightness(0) invert(1);
+}
+
+[data-theme="light"] .dashboard .user-profile-dropdown .sidebar-list__link {
+  color: #e0e6ef;
+}
+
+[data-theme="light"] .dashboard .user-profile-dropdown .sidebar-list__link:hover {
+  background: #29344a;
+  color: #fff;
+}
