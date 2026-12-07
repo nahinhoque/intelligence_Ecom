@@ -24,8 +24,10 @@ const brandStore = create((set) => ({
         return false;
       }
     } catch (error) {
-      console.log(error);
-      ErrorToast("Something went wrong");
+      console.error("Brand creation failed:", error);
+      ErrorToast(
+        error?.response?.data?.message || "Brand creation failed. Please try again."
+      );
       set({ createBrandLoading: false });
       return false;
     }
@@ -46,8 +48,8 @@ const brandStore = create((set) => ({
         set({ totalBrand: res?.data?.data?.totalCount?.[0]?.count });
       }
     } catch (error) {
-      console.log(error);
-      ErrorToast("Something went wrong");
+      console.error("Brands could not be loaded:", error);
+      ErrorToast(error?.response?.data?.message || "Unable to load brands.");
       return false;
     }
   },
@@ -66,8 +68,8 @@ const brandStore = create((set) => ({
         return res?.data?.data;
       }
     } catch (error) {
-      console.log(error);
-      ErrorToast("Something went wrong");
+      console.error("Brand could not be loaded:", error);
+      ErrorToast(error?.response?.data?.message || "Unable to load brand.");
       return false;
     }
   },
@@ -108,8 +110,10 @@ const brandStore = create((set) => ({
         return false;
       }
     } catch (error) {
-      console.log(error);
-      ErrorToast("Something went wrong");
+      console.error("Brand update failed:", error);
+      ErrorToast(
+        error?.response?.data?.message || "Brand update failed. Please try again."
+      );
       return false;
     }
   },

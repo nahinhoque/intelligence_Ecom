@@ -110,22 +110,22 @@ const Category = () => {
 
   // update Category
   let updateCategory = async () => {
-    let categoryImageUrl = editData.category_img;
+    const updateData = { category_name: editData.category_name };
     if (editImageFile) {
       const uploadedFile = await fileUploadRequest(editImageFile);
       if (!uploadedFile?.secureUrl) {
         return;
       }
 
-      categoryImageUrl = uploadedFile.secureUrl;
-      setEditData((current) => ({ ...current, category_img: categoryImageUrl }));
+      updateData.category_img = uploadedFile.secureUrl;
+      setEditData((current) => ({
+        ...current,
+        category_img: uploadedFile.secureUrl,
+      }));
       setEditImageFile(null);
     }
 
-    let res = await updateCategoryRequest(_id, {
-      ...editData,
-      category_img: categoryImageUrl,
-    });
+    let res = await updateCategoryRequest(_id, updateData);
     if (res) {
       await allCategoryRequest(per_page, page_no);
     }

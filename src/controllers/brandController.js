@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const brandModel = require("../models/brandModel.js");
 const ObjectId = require("mongoose").Types.ObjectId;
 const productModel = require("../models/productModel.js");
+const isCloudinarySecureUrl = require("../utility/isCloudinarySecureUrl.js");
 
 
 //Create Brand
@@ -9,10 +10,14 @@ exports.createBrand = async (req, res) => {
     try {
         const { brand_name, brand_img } = req.body;
 
-        if (!brand_name?.trim() || !brand_img?.trim() || typeof brand_name !== "string" || typeof brand_img !== "string") {
+        if (
+            typeof brand_name !== "string" ||
+            !brand_name.trim() ||
+            !isCloudinarySecureUrl(brand_img)
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Brand name and image are required.",
+                message: "Brand name and a valid Cloudinary HTTPS image URL are required.",
             });
         }
 
@@ -153,11 +158,28 @@ exports.updateBrand = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid brand ID." });
         }
 
+        if (
+            brand_name !== undefined &&
+            (typeof brand_name !== "string" || !brand_name.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Brand name must be a non-empty string.",
+            });
+        }
+
+        if (brand_img !== undefined && !isCloudinarySecureUrl(brand_img)) {
+            return res.status(400).json({
+                success: false,
+                message: "Brand image must be a valid Cloudinary HTTPS URL.",
+            });
+        }
+
         let data = await brandModel.findByIdAndUpdate(
             id,
             {
-                ...(brand_name?.trim() && { brand_name: brand_name.trim() }),
-                ...(brand_img?.trim() && { brand_img: brand_img.trim() }),
+                ...(brand_name !== undefined && { brand_name: brand_name.trim() }),
+                ...(brand_img !== undefined && { brand_img: brand_img.trim() }),
             },
             { returnDocument: "after", runValidators: true }
         );

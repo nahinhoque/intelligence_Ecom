@@ -4,7 +4,8 @@ import brandStore from "../store/brandStore";
 import { useEffect, useState } from "react";
 import { DeleteAlert, ErrorToast, IsEmpty } from "../helper/helper";
 import Skeleton from "react-loading-skeleton";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
+import fileStore from "../store/fileStore";
 const Brand = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -13,6 +14,7 @@ const Brand = () => {
 
   let {
     createBrandRequest,
+    createBrandLoading,
     allBrandRequest,
     allBrand,
     totalBrand,
@@ -26,20 +28,45 @@ const Brand = () => {
     brand_name: "",
     brand_img: "",
   });
-
-  // Validation rules
-  const validations = [
-    { field: data.brand_name, message: "Brand name is required!" },
-    { field: data.brand_img, message: "Brand name is required!" },
-  ];
+  const [editData, setEditData] = useState({
+    brand_name: "",
+    brand_img: "",
+  });
+  const [brandImageFile, setBrandImageFile] = useState(null);
+  const [editImageFile, setEditImageFile] = useState(null);
+  const { fileUploadRequest, fileUploadLoading } = fileStore();
 
   let brandSubmit = async () => {
-    for (const { field, message } of validations) {
-      if (IsEmpty(field)) {
-        return ErrorToast(message);
-      }
+    if (IsEmpty(data.brand_name)) {
+      return ErrorToast("Brand name is required!");
     }
-    await createBrandRequest(data);
+
+    let brandImageUrl = data.brand_img;
+    if (brandImageFile) {
+      const uploadedFile = await fileUploadRequest(brandImageFile);
+      if (!uploadedFile?.secureUrl) {
+        return;
+      }
+
+      brandImageUrl = uploadedFile.secureUrl;
+      setData((current) => ({ ...current, brand_img: brandImageUrl }));
+      setBrandImageFile(null);
+    }
+
+    if (!brandImageUrl) {
+      return ErrorToast("Please choose a brand image to upload.");
+    }
+
+    const created = await createBrandRequest({
+      ...data,
+      brand_img: brandImageUrl,
+    });
+    if (!created) {
+      return;
+    }
+
+    setData({ brand_name: "", brand_img: "" });
+    setBrandImageFile(null);
     await allBrandRequest(per_page, page_no);
   };
 
@@ -72,16 +99,32 @@ const Brand = () => {
     let res = await singleBrandRequest(_id);
     if (res) {
       setId(res?._id);
-      setData({
+      setEditData({
         brand_name: res?.brand_name,
         brand_img: res?.brand_img,
       });
+      setEditImageFile(null);
     }
   };
 
   // update Brand
   let updateBrand = async () => {
-    let res = await updateBrandRequest(_id, data);
+    const updateData = { brand_name: editData.brand_name };
+    if (editImageFile) {
+      const uploadedFile = await fileUploadRequest(editImageFile);
+      if (!uploadedFile?.secureUrl) {
+        return;
+      }
+
+      updateData.brand_img = uploadedFile.secureUrl;
+      setEditData((current) => ({
+        ...current,
+        brand_img: uploadedFile.secureUrl,
+      }));
+      setEditImageFile(null);
+    }
+
+    let res = await updateBrandRequest(_id, updateData);
     if (res) {
       await allBrandRequest(per_page, page_no);
     }
@@ -125,26 +168,32 @@ const Brand = () => {
                           </div>
                           <div className='col-md-6'>
                             <label className='form-label mb-2 font-18 font-heading fw-600'>
-                              Image Single
+                              Brand image
                             </label>
                             <input
                               onChange={(e) =>
-                                setData({
-                                  ...data,
-                                  brand_img: e.target.value,
-                                })
+                                setBrandImageFile(e.target.files?.[0] || null)
                               }
-                              type='text'
+                              type='file'
+                              accept='image/jpeg,image/png,image/webp,image/gif'
                               className='common-input border'
                             />
+                            <small className='text-muted'>
+                              The image uploads to Cloudinary when you create the brand.
+                            </small>
                           </div>
 
                           <div className='col-sm-12 text-end'>
                             <button
                               onClick={brandSubmit}
+                              disabled={fileUploadLoading || createBrandLoading}
                               className='btn btn-main btn-lg pill mt-4 '
                             >
-                              Create Brand
+                              {fileUploadLoading
+                                ? "Uploading image..."
+                                : createBrandLoading
+                                ? "Creating..."
+                                : "Create Brand"}
                             </button>
                           </div>
                         </div>
@@ -193,8 +242,13 @@ const Brand = () => {
                                 <td>
                                   <div className='img-100'>
                                     <img
-                                      src={`${baseURLFile}/${item?.brand_img}`}
-                                      alt=''
+                                      src={resolveFileUrl(item?.brand_img)}
+                                      alt={`${item?.brand_name || "Brand"} logo`}
+                                      onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src =
+                                          "/assets/images/icons/camera-two.svg";
+                                      }}
                                     />
                                   </div>
                                 </td>
@@ -281,31 +335,31 @@ const Brand = () => {
                               </label>
                               <input
                                 onChange={(e) =>
-                                  setData({
-                                    ...data,
+                                  setEditData({
+                                    ...editData,
                                     brand_name: e.target.value,
                                   })
                                 }
-                                value={data.brand_name}
+                                value={editData.brand_name}
                                 type='text'
                                 className='common-input border'
                               />
                             </div>
                             <div className='col-md-6'>
                               <label className='form-label mb-2 font-18 font-heading fw-600'>
-                                Image Single
+                                Replace brand image
                               </label>
                               <input
                                 onChange={(e) =>
-                                  setData({
-                                    ...data,
-                                    brand_img: e.target.value,
-                                  })
+                                  setEditImageFile(e.target.files?.[0] || null)
                                 }
-                                value={data.brand_img}
-                                type='text'
+                                type='file'
+                                accept='image/jpeg,image/png,image/webp,image/gif'
                                 className='common-input border'
                               />
+                              <small className='text-muted'>
+                                Current image: {editData.brand_img}
+                              </small>
                             </div>
                           </div>
                         </div>

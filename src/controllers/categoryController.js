@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const categoryModel = require("../models/categoryModel.js");
 const ObjectId = mongoose.Types.ObjectId;
 const productModel = require("../models/productModel.js");
+const isCloudinarySecureUrl = require("../utility/isCloudinarySecureUrl.js");
 
 
 // Create Category
@@ -9,10 +10,14 @@ exports.createCategory = async (req, res) => {
     try {
         const { category_name, category_img } = req.body;
 
-        if (!category_name?.trim() || !category_img?.trim()) {
+        if (
+            typeof category_name !== "string" ||
+            !category_name.trim() ||
+            !isCloudinarySecureUrl(category_img)
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Category name and image are required.",
+                message: "Category name and a valid Cloudinary HTTPS image URL are required.",
             });
         }
 
@@ -164,11 +169,28 @@ exports.updateCategory = async (req, res) => {
             });
         }
 
+        if (
+            category_name !== undefined &&
+            (typeof category_name !== "string" || !category_name.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Category name must be a non-empty string.",
+            });
+        }
+
+        if (category_img !== undefined && !isCloudinarySecureUrl(category_img)) {
+            return res.status(400).json({
+                success: false,
+                message: "Category image must be a valid Cloudinary HTTPS URL.",
+            });
+        }
+
         const data = await categoryModel.findByIdAndUpdate(
             id,
             {
-                ...(category_name && { category_name: category_name.trim() }),
-                ...(category_img && { category_img: category_img.trim() }),
+                ...(category_name !== undefined && { category_name: category_name.trim() }),
+                ...(category_img !== undefined && { category_img: category_img.trim() }),
             },
             { new: true, runValidators: true }
         );

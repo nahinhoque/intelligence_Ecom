@@ -1,7 +1,7 @@
 import Slider from "react-slick";
 import brandStore from "../store/brandStore";
 import { useEffect } from "react";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 const BrandSectionOne = () => {
   let { allBrandRequest, allBrand } = brandStore();
 
@@ -75,9 +75,14 @@ const BrandSectionOne = () => {
                     <div className='music-brand-card__logo'>
                       {item?.brand_img ? (
                         <img
-                          src={`${baseURLFile}/${item.brand_img}`}
-                          alt=''
+                          src={resolveFileUrl(item.brand_img)}
+                          alt={`${item?.brand_name || "Brand"} logo`}
                           loading='lazy'
+                          onError={(event) => {
+                            event.currentTarget.onerror = null;
+                            event.currentTarget.src =
+                              "/assets/images/icons/camera-two.svg";
+                          }}
                         />
                       ) : (
                         <span aria-hidden='true'>
