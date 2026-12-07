@@ -25,7 +25,10 @@ const ArrivalOne = () => {
       />
       <div className='container container-two'>
         <div className='section-heading'>
-          <h3 className='section-heading__title'>New Arrival Products</h3>
+          <h3 className='section-heading__title'>Fresh arrivals</h3>
+          <p className='section-heading__desc'>
+            Take a look at the latest instruments added to the shop.
+          </p>
         </div>
 
         <div className='row gy-4'>
@@ -39,7 +42,7 @@ const ArrivalOne = () => {
                   >
                     <img
                       src={`${baseURLFile}/${item?.images?.[0]}`}
-                      alt=''
+                      alt={item?.title || "Musical instrument"}
                       className='cover-img'
                     />
                   </Link>
@@ -75,7 +78,7 @@ const ArrivalOne = () => {
                       to={`/product-details?product_id=${item?._id}`}
                       className='btn btn-outline-light btn-sm pill'
                     >
-                      View Product
+                      View instrument
                     </Link>
                   </div>
                 </div>
@@ -89,7 +92,7 @@ const ArrivalOne = () => {
             to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
             className='btn btn-main btn-lg pill fw-300'
           >
-            View All Products
+            Browse all instruments
           </Link>
         </div>
       </div>

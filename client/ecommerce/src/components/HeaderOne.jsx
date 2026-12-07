@@ -72,10 +72,16 @@ const HeaderOne = () => {
             {/* Logo Start */}
             <div className='logo'>
               <Link to='/' className='link white-version'>
-                <img src='assets/images/logo/logo-two.png' alt='Logo' />
+                <img
+                  src='assets/images/logo/pixbo-music.svg'
+                  alt='PIXBO Music Instruments'
+                />
               </Link>
               <Link to='/' className='link dark-version'>
-                <img src='assets/images/logo/white-logo.png' alt='Logo' />
+                <img
+                  src='assets/images/logo/pixbo-music-light.svg'
+                  alt='PIXBO Music Instruments'
+                />
               </Link>
             </div>
             {/* Logo End  */}
@@ -92,7 +98,7 @@ const HeaderOne = () => {
                     to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
                     className='nav-submenu__link'
                   >
-                    All Products
+                    Shop Instruments
                   </NavLink>
                 </li>
 
@@ -174,13 +180,13 @@ const HeaderOne = () => {
         <div className='mobile-menu__inner'>
           <Link to='/' className='mobile-menu__logo'>
             <img
-              src='assets/images/logo/logo.png'
-              alt='Logo'
+              src='assets/images/logo/pixbo-music.svg'
+              alt='PIXBO Music Instruments'
               className='white-version'
             />
             <img
-              src='assets/images/logo/white-logo-two.png'
-              alt='Logo'
+              src='assets/images/logo/pixbo-music-light.svg'
+              alt='PIXBO Music Instruments'
               className='dark-version'
             />
           </Link>
@@ -199,7 +205,7 @@ const HeaderOne = () => {
                   to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
                   className='nav-menu__link'
                 >
-                  All Products
+                  Shop Instruments
                 </NavLink>
               </li>
               <li className='nav-menu__item'>

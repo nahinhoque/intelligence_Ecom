@@ -1,4 +1,9 @@
 
+import { Link } from "react-router-dom";
+
+const ALL_PRODUCTS_URL =
+  "/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1";
+
 const BannerOne = () => {
   return (
     <>
@@ -23,13 +28,21 @@ const BannerOne = () => {
             <div className='col-lg-6'>
               <div className='hero-inner position-relative pe-lg-5'>
                 <div>
-                  <h1 className='hero-inner__title' style={{ fontSize: "68px" }}>
-                    Discover The Finest Instruments In Music
+                  <h1 className='hero-inner__title'>
+                    Find your sound. Play your way.
                   </h1>
                   <p className='hero-inner__desc font-18'>
-                    Shop quality guitars, keyboards, drums, and studio gear for every player.
-                    Find your signature sound with our curated collection.
+                    Explore guitars, keyboards, drums, and wind instruments
+                    for practice, recording, and the stage.
                   </p>
+                  <div className='music-hero-actions'>
+                    <Link to={ALL_PRODUCTS_URL} className='music-primary-link'>
+                      Shop instruments <span aria-hidden='true'>→</span>
+                    </Link>
+                    <span className='music-hero-note'>
+                      Discover your next favorite instrument
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -51,23 +64,6 @@ const BannerOne = () => {
                   alt=''
                   className='element two end-0'
                 />
-                <div
-                  className='statistics animation bg-main text-center'
-                  style={{ top: '45%', left: '-3%' }}
-                >
-                  <h5 className='statistics__amount text-white'>20k</h5>
-                  <span className='statistics__text text-white font-14'>
-                    Customers
-                  </span>
-                </div>
-                <div className='statistics style-two animation bg-white text-center'>
-                  <h5 className='statistics__amount statistics__amount-two text-heading'>
-                    22k
-                  </h5>
-                  <span className='statistics__text text-heading font-14'>
-                    Product &amp; Offering rare
-                  </span>
-                </div>
               </div>
             </div>
           </div>

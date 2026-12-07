@@ -72,7 +72,10 @@ const PopularOne = () => {
     <section className='popular padding-y-120 overflow-hidden'>
       <div className='container container-two'>
         <div className='section-heading style-left mb-64'>
-          <h5 className='section-heading__title'>Popular Categories</h5>
+          <h5 className='section-heading__title'>Shop by instrument</h5>
+          <p className='section-heading__desc'>
+            Browse the instruments and gear in our collection.
+          </p>
         </div>
         <div className='popular-slider arrow-style-two row gy-4'>
           <Slider {...settings}>
@@ -104,7 +107,7 @@ const PopularOne = () => {
             to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
             className='font-18 fw-600 text-heading hover-text-main text-decoration-underline font-heading'
           >
-            Explore More
+            Explore all instruments
           </Link>
         </div>
       </div>

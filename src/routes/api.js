@@ -13,6 +13,7 @@ const invoiceController = require("../controllers/invoiceController.js");
 const fileUpload = require("../middlewares/fileUpload.js");
 const fileController = require("../controllers/fileController.js");
 const dashboardSummaryController = require("../controllers/dashboardSummaryController.js");
+const aiProductSearchController = require("../controllers/aiProductSearchController.js");
 const router = express.Router();
 
 // Strict rate limiter for login and registration routes
@@ -24,6 +25,17 @@ const authLimiter = rateLimit({
     message: {
         success: false,
         message: "Too many attempts from this IP, please try again after 15 minutes.",
+    },
+});
+
+const aiSearchLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "AI search limit reached. Please try regular search or wait before trying again.",
     },
 });
 
@@ -50,7 +62,9 @@ router.get(
     "/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no",
     productController.allProduct
 );
+router.post("/ai-product-search", aiSearchLimiter, aiProductSearchController.aiProductSearch);
 router.get("/single-product/:id", productController.singleProduct);
+router.get("/related-products/:id", productController.relatedProducts);
 router.put("/update-product/:id", authVerificaitonAdmin, productController.updateProduct);
 router.delete("/delete-product/:id", authVerificaitonAdmin, productController.deleteProduct);
 

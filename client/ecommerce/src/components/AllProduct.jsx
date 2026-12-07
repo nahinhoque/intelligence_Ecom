@@ -1,45 +1,78 @@
 import { FaArrowRotateRight } from "react-icons/fa6";
+import { FaArrowRight, FaWandMagicSparkles } from "react-icons/fa6";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Paginate from "../helper/Paginate";
 import Skeleton from "react-loading-skeleton";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import productStore from "../store/productStore";
 import categoryStore from "../store/categoryStore";
 import brandStore from "../store/brandStore";
 import { baseURLFile } from "../helper/config";
+import "./AllProduct.css";
+
+const AI_SEARCH_SUGGESTIONS = [
+  { label: "Stratocaster under ৳500", query: "Stratocaster under 500 BDT" },
+  { label: "AXE under ৳800", query: "AXE guitar under 800 BDT" },
+  { label: "Pearl under ৳1500", query: "Pearl under 1500 BDT" },
+];
 
 const AllProduct = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [activeButton, setActiveButton] = useState("grid-view");
   const [search, setSearch] = useState("");
+  const lastAiRequestKey = useRef(null);
 
   const category_id = searchParams.get("category_id") || 0;
   const brand_id = searchParams.get("brand_id") || 0;
   const remark = searchParams.get("remark") || 0;
   const keyword = searchParams.get("keyword") || 0;
+  const isAiSearch = searchParams.get("ai") === "1";
   const per_page = 12;
   const page_no = searchParams.get("page_no") || 1;
 
-  let { allProductsRequest, allProducts, totalProducts } = productStore();
+  let {
+    allProductsRequest,
+    aiProductSearchRequest,
+    aiSearchLoading,
+    aiSearchError,
+    aiSearchIntent,
+    allProducts,
+    totalProducts,
+  } = productStore();
   let { allCategory, allCategoryRequest } = categoryStore();
   let { allBrand, allBrandRequest } = brandStore();
 
   useEffect(() => {
-    (async () => {
-      await allProductsRequest(
-        category_id,
-        brand_id,
-        remark,
-        keyword,
-        per_page,
-        page_no
-      ); //   "/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no",
-    })();
+    setSearch(keyword && String(keyword) !== "0" ? String(keyword) : "");
+  }, [keyword]);
+
+  useEffect(() => {
+    if (isAiSearch) {
+      const requestKey = `${keyword}|${page_no}`;
+      if (lastAiRequestKey.current === requestKey) {
+        return;
+      }
+      lastAiRequestKey.current = requestKey;
+      aiProductSearchRequest(keyword, per_page, page_no);
+      return;
+    }
+
+    lastAiRequestKey.current = null;
+    allProductsRequest(
+      category_id,
+      brand_id,
+      remark,
+      keyword,
+      per_page,
+      page_no
+    );
   }, [
     allProductsRequest,
+    aiProductSearchRequest,
     brand_id,
     category_id,
+    isAiSearch,
     keyword,
     page_no,
     per_page,
@@ -54,53 +87,75 @@ const AllProduct = () => {
   }, [allBrandRequest, allCategoryRequest]);
 
   //! pagination function
-  const handelPageClick = async (event) => {
-    let page_no = event.selected;
-    await allProductsRequest(
-      category_id,
-      brand_id,
-      remark,
-      keyword,
-      per_page,
-      page_no + 1
-    );
-
-    navigate(
-      `/all-products?category_id=${category_id}&brand_id=${brand_id}&remark=${remark}&keyword=${keyword}&per_page=${per_page}&page_no=${
-        page_no + 1
-      }`
-    );
-  };
-  //! search function
-  const handelSearchClick = async () => {
-    navigate(
-      `/all-products?category_id=${0}&brand_id=${0}&remark=${0}&keyword=${search}&per_page=${per_page}&page_no=${1}`
-    );
-    await allProductsRequest(0, 0, 0, search, per_page, 1);
+  const productListUrl = ({
+    category = 0,
+    brand = 0,
+    productRemark = 0,
+    productKeyword = 0,
+    page = 1,
+    ai = false,
+  }) => {
+    const params = new URLSearchParams({
+      category_id: String(category),
+      brand_id: String(brand),
+      remark: String(productRemark),
+      keyword: String(productKeyword),
+      per_page: String(per_page),
+      page_no: String(page),
+    });
+    if (ai) {
+      params.set("ai", "1");
+    }
+    return `/all-products?${params.toString()}`;
   };
 
-  //! category function
-  const handelCategoryClick = async (cat_id) => {
+  const handelPageClick = (event) => {
     navigate(
-      `/all-products?category_id=${cat_id}&brand_id=${0}&remark=${0}&keyword=${0}&per_page=${per_page}&page_no=${1}`
+      productListUrl({
+        category: category_id,
+        brand: brand_id,
+        productRemark: remark,
+        productKeyword: keyword,
+        page: event.selected + 1,
+        ai: isAiSearch,
+      })
     );
-    await allProductsRequest(cat_id, 0, 0, 0, per_page, 1);
   };
 
-  //! brand function
-  const handelBrandClick = async (br_id) => {
-    navigate(
-      `/all-products?category_id=${0}&brand_id=${br_id}&remark=${0}&keyword=${0}&per_page=${per_page}&page_no=${1}`
-    );
-    await allProductsRequest(0, br_id, 0, 0, per_page, 1);
+  const handelSearchClick = (event) => {
+    event.preventDefault();
+    const query = search.trim();
+    if (!query) {
+      return;
+    }
+    navigate(productListUrl({ productKeyword: query }));
   };
 
-  //! reset function
-  const resetClick = async () => {
-    navigate(
-      `/all-products?category_id=${0}&brand_id=${0}&remark=${0}&keyword=${0}&per_page=${per_page}&page_no=${1}`
-    );
-    await allProductsRequest(0, 0, 0, 0, per_page, 1);
+  const handleAiSearchClick = (searchQuery = search) => {
+    const query = searchQuery.trim();
+    if (!query) {
+      return;
+    }
+
+    if (isAiSearch && String(keyword) === query && Number(page_no) === 1) {
+      aiProductSearchRequest(query, per_page, 1);
+      return;
+    }
+
+    navigate(productListUrl({ productKeyword: query, ai: true }));
+  };
+
+  const handelCategoryClick = (cat_id) => {
+    navigate(productListUrl({ category: cat_id }));
+  };
+
+  const handelBrandClick = (br_id) => {
+    navigate(productListUrl({ brand: br_id }));
+  };
+
+  const resetClick = () => {
+    setSearch("");
+    navigate(productListUrl({}));
   };
 
   const handleClick = (buttonName) => {
@@ -129,26 +184,96 @@ const AllProduct = () => {
             <div className='col-lg-7'>
               <div className='breadcrumb-one-content'>
                 <h3 className='breadcrumb-one-content__title text-center mb-3 text-capitalize'>
-                  10 products available for purchase
+                  {totalProducts === null
+                    ? "Loading instruments..."
+                    : `${totalProducts} ${
+                        totalProducts === 1 ? "instrument" : "instruments"
+                      } available`}
                 </h3>
                 <p className='breadcrumb-one-content__desc text-center text-black-three'>
-                  Explore the best Product available for sale. Our unique
-                  collection is hand-curated by experts. Find and buy the
-                  perfect premium product.
+                  Explore guitars, keyboards, drums, and wind instruments.
+                  Find the right sound for practice, recording, or the stage.
                 </p>
-                <div className='search-box'>
+                <form className='search-box' onSubmit={handelSearchClick}>
                   <input
                     onChange={(e) => setSearch(e.target.value)}
+                    value={search}
                     type='text'
                     className='common-input common-input--lg pill shadow-sm'
-                    placeholder='Search product & more...'
+                    placeholder='Search guitars, keyboards, drums...'
+                    maxLength={300}
                   />
                   <button
-                    onClick={handelSearchClick}
+                    type='submit'
                     className='btn btn-main btn-icon icon border-0'
+                    aria-label='Search products'
                   >
                     <img src='assets/images/icons/search.svg' alt='' />
                   </button>
+                </form>
+                <div
+                  className={`ai-search-card ${isAiSearch ? "is-active" : ""}`}
+                >
+                  <div className='ai-search-card__intro'>
+                    <span className='ai-search-card__icon' aria-hidden='true'>
+                      <FaWandMagicSparkles />
+                    </span>
+                    <div>
+                      <strong className='ai-search-card__title'>
+                        Find the right instrument
+                      </strong>
+                      <p>
+                        Describe what you need—instrument, budget, color, or
+                        availability.
+                      </p>
+                    </div>
+                  </div>
+                  <div className='ai-search-card__actions'>
+                    <div className='ai-search-card__suggestions'>
+                      {AI_SEARCH_SUGGESTIONS.map((suggestion) => (
+                        <button
+                          key={suggestion.label}
+                          type='button'
+                          className='ai-search-suggestion'
+                          onClick={() => {
+                            setSearch(suggestion.query);
+                            handleAiSearchClick(suggestion.query);
+                          }}
+                          disabled={aiSearchLoading}
+                        >
+                          {suggestion.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type='button'
+                      onClick={() => handleAiSearchClick()}
+                      className='ai-search-submit'
+                      disabled={aiSearchLoading || !search.trim()}
+                      aria-pressed={isAiSearch}
+                    >
+                      {aiSearchLoading ? (
+                        <span
+                          className='ai-search-spinner'
+                          aria-hidden='true'
+                        />
+                      ) : (
+                        <FaWandMagicSparkles aria-hidden='true' />
+                      )}
+                      <span>
+                        {aiSearchLoading ? "Finding matches..." : "Search with AI"}
+                      </span>
+                      {!aiSearchLoading && (
+                        <FaArrowRight
+                          className='ai-search-submit__arrow'
+                          aria-hidden='true'
+                        />
+                      )}
+                    </button>
+                  </div>
+                  <p className='ai-search-card__privacy'>
+                    Don’t include personal or payment details.
+                  </p>
                 </div>
               </div>
             </div>
@@ -273,7 +398,34 @@ const AllProduct = () => {
                   aria-labelledby='pills-product-tab'
                   tabIndex={0}
                 >
-                  {allProducts?.length === 0 && (
+                  {aiSearchError && (
+                    <div className='alert alert-warning' role='alert'>
+                      {aiSearchError}
+                    </div>
+                  )}
+                  {isAiSearch && aiSearchIntent && (
+                    <p className='text-body mb-3'>
+                      AI search filters:
+                      {[
+                        aiSearchIntent.searchTerms?.join(" "),
+                        aiSearchIntent.category,
+                        aiSearchIntent.brand,
+                        aiSearchIntent.color &&
+                          `color: ${aiSearchIntent.color}`,
+                        aiSearchIntent.size &&
+                          `size: ${aiSearchIntent.size}`,
+                        aiSearchIntent.minPrice !== null &&
+                          `from ৳${aiSearchIntent.minPrice}`,
+                        aiSearchIntent.maxPrice !== null &&
+                          `up to ৳${aiSearchIntent.maxPrice}`,
+                        aiSearchIntent.inStockOnly && "in stock",
+                      ]
+                        .filter(Boolean)
+                        .map((filter) => ` ${filter}`)
+                        .join(" · ") || " matching product descriptions"}
+                    </p>
+                  )}
+                  {allProducts?.length === 0 && !aiSearchError && (
                     <div className=' flx-align gap-2 justify-content-center'>
                       <h4>
                         <p className='mt-5'>No product found!</p>

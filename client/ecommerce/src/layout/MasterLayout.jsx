@@ -44,18 +44,21 @@ const MasterLayout = ({ children }) => {
             <div className='dashboard-sidebar__inner'>
               <Link to='/' className='logo mb-48'>
                 <img
-                  src='assets/images/logo/logo.png'
-                  alt=''
+                  src='assets/images/logo/pixbo-music.svg'
+                  alt='PIXBO Music Instruments'
                   className='white-version'
                 />
                 <img
-                  src='assets/images/logo/white-logo-two.png'
-                  alt=''
+                  src='assets/images/logo/pixbo-music-light.svg'
+                  alt='PIXBO Music Instruments'
                   className='dark-version'
                 />
               </Link>
               <Link to='/' className='logo favicon mb-48'>
-                <img src='assets/images/logo/favicon.png' alt='' />
+                <img
+                  src='assets/images/logo/pixbo-music-mark.svg'
+                  alt='PIXBO Music Instruments'
+                />
               </Link>
               {/* Sidebar List Start */}
               <ul className='sidebar-list'>
@@ -248,7 +251,7 @@ const MasterLayout = ({ children }) => {
               <div className='bottom-footer__inner flx-between gap-3'>
                 <p className='bottom-footer__text font-14'>
                   {" "}
-                  Copyright © 2025-2026 PIXBO, All rights reserved.
+                  © {new Date().getFullYear()} PIXBO Music. All rights reserved.
                 </p>
                 <div className='footer-links gap-4'>
                   <Link

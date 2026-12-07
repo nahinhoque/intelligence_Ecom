@@ -14,11 +14,14 @@ const BrandSectionOne = () => {
   const settings = {
     dots: false,
     arrows: false,
-    infinite: true,
-    speed: 1000,
+    infinite: (allBrand?.length || 0) > 5,
+    speed: 650,
     slidesToShow: 5,
     slidesToScroll: 1,
     initialSlide: 0,
+    autoplay: (allBrand?.length || 0) > 5,
+    autoplaySpeed: 3200,
+    pauseOnHover: true,
 
     responsive: [
       {
@@ -26,8 +29,7 @@ const BrandSectionOne = () => {
         settings: {
           slidesToShow: 4,
           slidesToScroll: 1,
-          infinite: true,
-          dots: true,
+          dots: false,
         },
       },
       {
@@ -35,7 +37,6 @@ const BrandSectionOne = () => {
         settings: {
           slidesToShow: 4,
           slidesToScroll: 1,
-          initialSlide: 2,
           arrows: false,
         },
       },
@@ -58,23 +59,46 @@ const BrandSectionOne = () => {
     ],
   };
   return (
-    <div className='brand'>
-      <div className='container container'>
-        <div className='brand-slider'>
-          <Slider {...settings}>
-            {allBrand?.map((item, index) => (
-              <div
-                key={index}
-                className='brand-item inner d-grid gap-2 text-center align-items-center justify-content-center'
-              >
-                <img src={`${baseURLFile}/${item?.brand_img}`} alt='brand' />
-                <p>{item?.brand_name}</p>
-              </div>
-            ))}
-          </Slider>
+    <section className='brand music-brand-section' aria-labelledby='music-brands-title'>
+      <div className='container container-two'>
+        <div className='music-brand-heading'>
+          <span className='music-section-eyebrow'>Instrument makers</span>
+          <h2 id='music-brands-title'>Brands on our shelves</h2>
+          <p>Explore instruments from the makers in our catalog.</p>
         </div>
+        {allBrand?.length > 0 && (
+          <div className='brand-slider music-brand-slider'>
+            <Slider {...settings}>
+              {allBrand.map((item) => (
+                <div key={item?._id || item?.brand_name} className='music-brand-slide'>
+                  <article className='music-brand-card'>
+                    <div className='music-brand-card__logo'>
+                      {item?.brand_img ? (
+                        <img
+                          src={`${baseURLFile}/${item.brand_img}`}
+                          alt=''
+                          loading='lazy'
+                        />
+                      ) : (
+                        <span aria-hidden='true'>
+                          {item?.brand_name?.slice(0, 1)?.toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <p>{item?.brand_name}</p>
+                  </article>
+                </div>
+              ))}
+            </Slider>
+          </div>
+        )}
+        {allBrand?.length === 0 && (
+          <p className='music-brand-empty'>
+            Brand details will appear here as the catalog is updated.
+          </p>
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 

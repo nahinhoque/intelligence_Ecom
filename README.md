@@ -1,6 +1,6 @@
 # Intellig E-commerce
 
-An e-commerce application with a customer storefront, a protected administration dashboard, and a REST API. The Node.js/Express server connects to MongoDB, stores product images in Cloudinary, and integrates with SSLCommerz for checkout and payment notifications.
+A Musical Instruments e-commerce application with a customer storefront, a protected administration dashboard, and a REST API. The Node.js/Express server connects to MongoDB, stores product images in Cloudinary, and integrates with SSLCommerz for checkout and payment notifications.
 
 ## Contents
 
@@ -10,6 +10,7 @@ An e-commerce application with a customer storefront, a protected administration
 - [Requirements](#requirements)
 - [Local development](#local-development)
 - [Environment variables](#environment-variables)
+- [AI product search guide](docs/ai-product-search.md)
 - [API overview](#api-overview)
 - [Tests](#tests)
 - [Deployment](#deployment)
@@ -20,6 +21,8 @@ An e-commerce application with a customer storefront, a protected administration
 ### Customer storefront
 
 - Browse, search, and filter products by category, brand, remark, and keyword.
+- Use AI-assisted product search to interpret natural-language needs and return matching catalog products.
+- Discover related in-stock products by shared category and brand on product detail pages.
 - View product details, categories, brands, and product reviews.
 - Register, sign in/out, and manage a customer profile.
 - Manage a cart and submit an order with customer and shipping details.
@@ -161,6 +164,8 @@ Use `.env.example` as the authoritative list of supported variables. Keep real v
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name. |
 | `CLOUDINARY_API_KEY` | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | Private Cloudinary API secret. |
+| `GEMINI_API_KEY` | Server-side Google Gemini API key for AI-assisted product search. |
+| `GEMINI_MODEL` | Optional Gemini model name. Defaults to `gemini-3.5-flash-lite`. |
 | `SSLCZ_STORE_ID` | SSLCommerz merchant/store ID. |
 | `SSLCZ_STORE_PASSWD` | Private SSLCommerz store password. |
 | `SSLCZ_CURRENCY` | Payment currency; the example uses `BDT`. |
@@ -180,6 +185,18 @@ Use `.env.example` as the authoritative list of supported variables. Keep real v
 
 For production, set callback URLs to the deployed HTTPS hostname, without adding a transaction ID path segment; the application appends transaction IDs where needed. Keep the SSLCommerz IPN endpoint publicly reachable. Never use live payment credentials for sandbox testing.
 
+### Configure AI product search
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Set `GEMINI_API_KEY` in the backend `.env` file. The default model is `gemini-3.5-flash-lite`; override it with `GEMINI_MODEL` if needed.
+3. Restart the backend, open the storefront's product listing, and try the **Search with AI** button with a request such as `black work bag under 5000 BDT`.
+
+The Gemini free tier has usage limits that can change, and Google may use free-tier prompts to improve its services. AI Search sends the shopper's query and public category/brand names to Gemini; product records, prices, stock, customer profiles, carts, and orders remain in MongoDB. The UI warns shoppers not to enter personal or payment details. The server validates the model's filters and returns only matching products from the database.
+
+For the full architecture, setup, API/Postman examples, testing checklist,
+troubleshooting, privacy notes, and interview explanation, see the
+[AI-assisted product search guide](docs/ai-product-search.md).
+
 ## API overview
 
 All API routes are prefixed with `/api/v1`. Authentication uses cookies; protected routes require the corresponding customer or admin session.
@@ -188,7 +205,8 @@ All API routes are prefixed with `/api/v1`. Authentication uses cookies; protect
 | --- | --- | --- |
 | Admin authentication/profile | `/admin-register`, `/admin-login`, `/admin`, `/admin-verify`, `/admin-logout`, `/admin-update` | Admin registration is protected; login is public; profile routes require admin authentication |
 | Customer authentication/profile | `/user-register`, `/user-login`, `/user`, `/user-verify`, `/user-logout`, `/user-update` | Login and registration are public; profile routes require customer authentication |
-| Products | `/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no`, `/single-product/:id`, `/create-product`, `/update-product/:id`, `/delete-product/:id` | Reads are public; writes require admin authentication |
+| Products | `/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no`, `/single-product/:id`, `/related-products/:id`, `/create-product`, `/update-product/:id`, `/delete-product/:id` | Reads are public; writes require admin authentication |
+| AI product search | `/ai-product-search` | Public, rate-limited; returns only products matched from MongoDB |
 | Categories | `/all-categories/:per_page/:page_no`, `/single-category/:id`, `/create-category`, `/update-category/:id`, `/delete-category/:id` | Reads are public; writes require admin authentication |
 | Brands | `/all-brand/:per_page/:page_no`, `/single-brand/:id`, `/create-brand`, `/update-brand/:id`, `/delete-brand/:id` | Reads are public; writes require admin authentication |
 | Reviews | `/all-review/:per_page/:page_no`, `/all-review-by-product/:product_id`, `/create-review`, `/update-review/:id` | Product reviews are public; review creation/update requires customer authentication; all-review listing requires admin authentication |
@@ -209,7 +227,9 @@ Run the backend tests with:
 npm test
 ```
 
-The test suite uses Node.js's built-in test runner and covers token helpers, SSLCommerz payment verification, and payment/inventory lifecycle behavior.
+The test suite uses Node.js's built-in test runner and covers AI search
+normalization/query behavior, related-product ranking, token helpers,
+SSLCommerz payment verification, and payment/inventory lifecycle behavior.
 
 Frontend scripts:
 

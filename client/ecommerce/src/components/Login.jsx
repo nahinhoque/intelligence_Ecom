@@ -58,13 +58,13 @@ const Login = () => {
           <div className='account-content'>
             <Link to='/' className='logo mb-64'>
               <img
-                src='assets/images/logo/logo.png'
-                alt=''
+                src='assets/images/logo/pixbo-music.svg'
+                alt='PIXBO Music Instruments'
                 className='white-version'
               />
               <img
-                src='assets/images/logo/white-logo-two.png'
-                alt=''
+                src='assets/images/logo/pixbo-music-light.svg'
+                alt='PIXBO Music Instruments'
                 className='dark-version'
               />
             </Link>

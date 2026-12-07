@@ -8,10 +8,11 @@ import PerformanceAuthor from "../components/PerformanceAuthor";
 import PopularOne from "../components/PopularOne";
 import SaleOffer from "../components/SaleOffer";
 import Preloader from "../helper/Preloader";
+import "../musicStoreTheme.css";
 
 const HomePage = () => {
   return (
-    <section className='change-gradient'>
+    <section className='change-gradient music-store-home'>
       {/* Preloader */}
       <Preloader />
 

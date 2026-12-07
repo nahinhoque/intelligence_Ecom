@@ -45,18 +45,21 @@ const MasterLayout = ({ children }) => {
             <div className='dashboard-sidebar__inner'>
               <Link to='/' className='logo mb-48'>
                 <img
-                  src='/super-admin/assets/images/logo/logo.png'
-                  alt=''
+                  src='/super-admin/assets/images/logo/pixbo-music.svg'
+                  alt='PIXBO Music Instruments'
                   className='white-version'
                 />
                 <img
-                  src='/super-admin/assets/images/logo/white-logo-two.png'
-                  alt=''
+                  src='/super-admin/assets/images/logo/pixbo-music-light.svg'
+                  alt='PIXBO Music Instruments'
                   className='dark-version'
                 />
               </Link>
               <Link to='/' className='logo favicon mb-48'>
-                <img src='/super-admin/assets/images/logo/favicon.png' alt='' />
+                <img
+                  src='/super-admin/assets/images/logo/pixbo-music-mark.svg'
+                  alt='PIXBO Music Instruments'
+                />
               </Link>
               {/* Sidebar List Start */}
               <ul className='sidebar-list'>

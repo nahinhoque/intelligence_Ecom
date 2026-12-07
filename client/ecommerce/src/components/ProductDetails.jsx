@@ -1,6 +1,6 @@
 import { FaRegStar, FaStar } from "react-icons/fa";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import parse from "html-react-parser";
 import Skeleton from "react-loading-skeleton";
 import "swiper/css";
@@ -48,7 +48,14 @@ const ProductDetails = () => {
   const product_id = searchParams.get("product_id");
 
   // Product Store
-  const { singleProduct, singleProductsRequest } = productStore();
+  const {
+    singleProduct,
+    singleProductsRequest,
+    relatedProducts,
+    relatedProductsLoading,
+    relatedProductsError,
+    relatedProductsRequest,
+  } = productStore();
   const product = Array.isArray(singleProduct)
     ? singleProduct[0] || {}
     : singleProduct || {};
@@ -63,7 +70,8 @@ const ProductDetails = () => {
     }
 
     singleProductsRequest(product_id);
-  }, [product_id, singleProductsRequest]);
+    relatedProductsRequest(product_id);
+  }, [product_id, relatedProductsRequest, singleProductsRequest]);
 
   // Pre-select default size & color once per product_id
   useEffect(() => {
@@ -482,6 +490,105 @@ const ProductDetails = () => {
             </>
           )}
         </div>
+        {hasProduct && (
+          <section className='mt-5 pt-4' aria-labelledby='related-products-title'>
+            <div className='d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4'>
+              <div>
+                <h3 id='related-products-title' className='mb-2'>
+                  You may also like
+                </h3>
+                <p className='text-black-three mb-0'>
+                  More in-stock products related to this item.
+                </p>
+              </div>
+              <Link
+                to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
+                className='btn btn-outline-main pill'
+              >
+                Browse all products
+              </Link>
+            </div>
+
+            {relatedProductsLoading && (
+              <div className='row gy-4' aria-live='polite'>
+                {[...Array(4)].map((_, index) => (
+                  <div className='col-xl-3 col-md-4 col-sm-6' key={`related-skeleton-${index}`}>
+                    <Skeleton height={220} />
+                    <Skeleton count={2} />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!relatedProductsLoading && relatedProductsError && (
+              <div className='alert alert-warning' role='alert'>
+                {relatedProductsError}
+              </div>
+            )}
+
+            {!relatedProductsLoading &&
+              !relatedProductsError &&
+              relatedProducts.length > 0 && (
+                <div className='row gy-4'>
+                  {relatedProducts.map((item) => (
+                    <div className='col-xl-3 col-md-4 col-sm-6' key={item._id}>
+                      <article className='product-item h-100'>
+                        <Link
+                          to={`/product-details?product_id=${item._id}`}
+                          className='product-item__thumb d-flex'
+                          aria-label={`View ${item.title}`}
+                        >
+                          <img
+                            src={`${baseURLFile}/${item.images?.[0]}`}
+                            alt={item.title}
+                            className='cover-img'
+                          />
+                        </Link>
+                        <div className='product-item__content'>
+                          <h6 className='product-item__title'>
+                            <Link
+                              to={`/product-details?product_id=${item._id}`}
+                              className='link'
+                            >
+                              {item.title}
+                            </Link>
+                          </h6>
+                          <div className='product-item__bottom flx-between gap-2'>
+                            <div className='flx-align gap-2'>
+                              <h6 className='product-item__price mb-0'>
+                                {item.is_discount
+                                  ? `৳${item.discount_price}`
+                                  : `৳${item.price}`}
+                              </h6>
+                              {item.is_discount && (
+                                <span className='product-item__prevPrice text-decoration-line-through'>
+                                  ৳{item.price}
+                                </span>
+                              )}
+                            </div>
+                            <Link
+                              to={`/product-details?product_id=${item._id}`}
+                              className='btn btn-outline-light btn-sm pill'
+                            >
+                              View
+                            </Link>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            {!relatedProductsLoading &&
+              !relatedProductsError &&
+              relatedProducts.length === 0 && (
+                <p className='text-black-three mb-0'>
+                  No related in-stock products are available right now.
+                </p>
+              )}
+          </section>
+        )}
       </div>
     </div>
   );

@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 
 const FooterOne = () => {
+  const allProductsUrl =
+    "/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1";
+
   return (
     <>
-      <footer className='footer-section'>
+      <footer className='footer-section music-footer-section'>
         <img
           src='assets/images/shapes/pattern.png'
           alt=''
@@ -30,35 +33,34 @@ const FooterOne = () => {
               <div className='footer-widget'>
                 <div className='footer-widget__logo'>
                   <Link to='/'>
-                    <img src='assets/images/logo/white-logo.png' alt='' />
+                    <img
+                      src='assets/images/logo/pixbo-music-light.svg'
+                      alt='PIXBO music store'
+                    />
                   </Link>
                 </div>
                 <p className='footer-widget__desc'>
-                  Your one-stop online store for fashion, electronics, home
-                  essentials, and more. Discover quality products at unbeatable
-                  prices
+                  Instruments for every kind of music maker. Explore guitars,
+                  keyboards, drums, and wind instruments for practice and
+                  performance.
                 </p>
               </div>
             </div>
             <div className='col-xl-2 col-sm-6 col-xs-6'>
               <div className='footer-widget'>
-                <h5 className='footer-widget__title text-white'>Useful Link</h5>
+                <h5 className='footer-widget__title text-white'>Shop</h5>
                 <ul className='footer-lists'>
                   <li className='footer-lists__item'>
-                    <Link
-                      to='/all-products?category_id=0&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1'
-                      className='footer-lists__link'
-                    >
-                      Product
+                    <Link to={allProductsUrl} className='footer-lists__link'>
+                      All instruments
                     </Link>
                   </li>
-
                   <li className='footer-lists__item'>
                     <Link
                       to='/dashboard-profile'
                       className='footer-lists__link'
                     >
-                      Profile
+                      My account
                     </Link>
                   </li>
                   <li className='footer-lists__item'>
@@ -71,24 +73,21 @@ const FooterOne = () => {
             </div>
             <div className='col-xl-2 col-sm-6 col-xs-6 ps-xl-5'>
               <div className='footer-widget'>
-                <h5 className='footer-widget__title text-white'>Quick Links</h5>
+                <h5 className='footer-widget__title text-white'>Customer care</h5>
                 <ul className='footer-lists'>
                   <li className='footer-lists__item'>
-                    <Link
-                      to='/dashboard-profile'
-                      className='footer-lists__link'
-                    >
-                      Dashboard
+                    <Link to='/contact' className='footer-lists__link'>
+                      Contact us
                     </Link>
                   </li>
                   <li className='footer-lists__item'>
                     <Link to='/login' className='footer-lists__link'>
-                      Login{" "}
+                      Sign in
                     </Link>
                   </li>
                   <li className='footer-lists__item'>
                     <Link to='/register' className='footer-lists__link'>
-                      Register
+                      Create account
                     </Link>
                   </li>
                 </ul>
@@ -96,65 +95,27 @@ const FooterOne = () => {
             </div>
             <div className='col-xl-4 col-sm-6'>
               <div className='footer-widget'>
-                <h5 className='footer-widget__title text-white'>Follow Us</h5>
+                <h5 className='footer-widget__title text-white'>
+                  Find your sound
+                </h5>
                 <p className='footer-widget__desc'>
-                  Subscribe our newsletter to get updated the latest news
+                  Start with a product search or browse the full instrument
+                  collection to discover your next favorite.
                 </p>
-                <div className='footer-widget__social'>
-                  <ul className='social-icon-list'>
-                    <li className='social-icon-list__item'>
-                      <Link
-                        to='https://www.facebook.com'
-                        className='social-icon-list__link flx-center'
-                      >
-                        <i className='fab fa-facebook-f' />
-                      </Link>
-                    </li>
-                    <li className='social-icon-list__item'>
-                      <Link
-                        to='https://www.twitter.com'
-                        className='social-icon-list__link flx-center'
-                      >
-                        <i className='fab fa-twitter' />
-                      </Link>
-                    </li>
-                    <li className='social-icon-list__item'>
-                      <Link
-                        to='https://www.linkedin.com'
-                        className='social-icon-list__link flx-center'
-                      >
-                        <i className='fab fa-linkedin-in' />
-                      </Link>
-                    </li>
-                    <li className='social-icon-list__item'>
-                      <Link
-                        to='https://www.pinterest.com'
-                        className='social-icon-list__link flx-center'
-                      >
-                        <i className='fab fa-pinterest-p' />
-                      </Link>
-                    </li>
-                    <li className='social-icon-list__item'>
-                      <Link
-                        to='https://www.pinterest.com'
-                        className='social-icon-list__link flx-center'
-                      >
-                        <i className='fab fa-youtube' />
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
+                <Link to={allProductsUrl} className='music-footer-cta'>
+                  Explore instruments <span aria-hidden='true'>→</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </footer>
       {/* bottom Footer */}
-      <div className='bottom-footer'>
+      <div className='bottom-footer music-bottom-footer'>
         <div className='container container-two'>
           <div className='bottom-footer__inner flx-between gap-3'>
             <p className='bottom-footer__text font-14'>
-              Copyright © 2025 PIXBO, All rights reserved.
+              © {new Date().getFullYear()} PIXBO Music. All rights reserved.
             </p>
           </div>
         </div>

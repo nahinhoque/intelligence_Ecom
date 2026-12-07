@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const productModel = require("../models/productModel");
 const ObjectId = mongoose.Types.ObjectId;
+const RELATED_PRODUCTS_LIMIT = 4;
 
 // Product create
 exports.createProduct = async (req, res) => {
@@ -218,6 +219,124 @@ exports.singleProduct = async (req, res) => {
             success: false,
             error: error.toString(),
             message: "Something went wrong.",
+        });
+    }
+};
+
+// Get in-stock products related by category and/or brand
+exports.relatedProducts = async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID format.",
+            });
+        }
+
+        const id = new ObjectId(req.params.id);
+        const sourceProduct = await productModel
+            .findById(id)
+            .select("category_id brand_id")
+            .lean();
+
+        if (!sourceProduct) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found.",
+            });
+        }
+
+        const matchingFields = [];
+        const relevanceScores = [];
+
+        if (sourceProduct.category_id) {
+            matchingFields.push({
+                category_id: sourceProduct.category_id,
+            });
+            relevanceScores.push({
+                $cond: [
+                    { $eq: ["$category_id", sourceProduct.category_id] },
+                    2,
+                    0,
+                ],
+            });
+        }
+
+        if (sourceProduct.brand_id) {
+            matchingFields.push({
+                brand_id: sourceProduct.brand_id,
+            });
+            relevanceScores.push({
+                $cond: [
+                    { $eq: ["$brand_id", sourceProduct.brand_id] },
+                    1,
+                    0,
+                ],
+            });
+        }
+
+        if (!matchingFields.length) {
+            return res.status(200).json({
+                success: true,
+                message: "Related products fetched successfully.",
+                data: { products: [] },
+            });
+        }
+
+        const products = await productModel.aggregate([
+            {
+                $match: {
+                    _id: { $ne: id },
+                    stock: { $gt: 0 },
+                    $or: matchingFields,
+                },
+            },
+            {
+                $addFields: {
+                    _relatedScore: { $add: relevanceScores },
+                },
+            },
+            {
+                $sort: {
+                    _relatedScore: -1,
+                    createdAt: -1,
+                },
+            },
+            { $limit: RELATED_PRODUCTS_LIMIT },
+            {
+                $lookup: {
+                    from: "categories",
+                    localField: "category_id",
+                    foreignField: "_id",
+                    as: "category",
+                },
+            },
+            {
+                $project: {
+                    _id: 1,
+                    category_id: 1,
+                    title: 1,
+                    images: 1,
+                    price: 1,
+                    is_discount: 1,
+                    discount_price: 1,
+                    stock: 1,
+                    createdAt: 1,
+                    "category.category_name": 1,
+                },
+            },
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            message: "Related products fetched successfully.",
+            data: { products },
+        });
+    } catch (error) {
+        console.error("Related product lookup failed:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Could not load related products.",
         });
     }
 };
