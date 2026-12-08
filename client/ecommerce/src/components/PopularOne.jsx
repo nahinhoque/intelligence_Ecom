@@ -3,6 +3,7 @@ import Slider from "react-slick";
 import categoryStore from "../store/categoryStore";
 import { useEffect } from "react";
 import { resolveFileUrl } from "../helper/config";
+import "./PopularOne.css";
 
 const PopularOne = () => {
   let { allCategory, allCategoryRequest } = categoryStore();
@@ -66,6 +67,14 @@ const PopularOne = () => {
           arrows: false,
         },
       },
+      {
+        breakpoint: 576,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+          arrows: false,
+        },
+      },
     ],
   };
   return (
@@ -77,15 +86,15 @@ const PopularOne = () => {
             Browse the instruments and gear in our collection.
           </p>
         </div>
-        <div className='popular-slider arrow-style-two row gy-4'>
+        <div className='popular-slider popular-slider--categories arrow-style-two row gy-4'>
           <Slider {...settings}>
             {allCategory?.map((item, index) => (
-              <div key={index}>
+              <div className='popular-category-slide' key={index}>
                 <Link
                   to={`all-products?category_id=${item?._id}&brand_id=0&remark=0&keyword=0&per_page=12&page_no=1`}
-                  className='popular-item w-100'
+                  className='popular-item popular-category-card w-100'
                 >
-                  <span className='popular-item__icon'>
+                  <span className='popular-item__icon popular-category-card__image'>
                     <img
                       src={resolveFileUrl(item?.category_img)}
                       alt={`${item?.category_name || "Category"} category`}

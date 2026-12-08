@@ -5,10 +5,13 @@ import categoryStore from "../store/categoryStore";
 import brandStore from "../store/brandStore";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import fileStore from "../store/fileStore";
+import { resolveFileUrl } from "../helper/config";
 
 const CreateProduct = () => {
   const navigate = useNavigate();
   let { createProductRequest, createProductLoading } = productStore();
+  let { fileUploadRequest, fileUploadLoading } = fileStore();
   let { allCategoryRequest, allCategory } = categoryStore();
   let { allBrandRequest, allBrand } = brandStore();
 
@@ -34,6 +37,34 @@ const CreateProduct = () => {
     category_id: "",
     brand_id: "",
   });
+
+  const uploadImages = async (event) => {
+    const files = Array.from(event.target.files || []);
+    const uploadedImages = [];
+
+    for (const file of files) {
+      const uploadedFile = await fileUploadRequest(file);
+      if (!uploadedFile?.secureUrl) {
+        break;
+      }
+      uploadedImages.push(uploadedFile.secureUrl);
+    }
+
+    if (uploadedImages.length) {
+      setData((current) => ({
+        ...current,
+        images: [...current.images, ...uploadedImages],
+      }));
+    }
+    event.target.value = "";
+  };
+
+  const removeImage = (imageUrl) => {
+    setData((current) => ({
+      ...current,
+      images: current.images.filter((image) => image !== imageUrl),
+    }));
+  };
 
   // Validation rules
   const validations = [
@@ -114,22 +145,47 @@ const CreateProduct = () => {
                           </div>
                           <div className='col-12'>
                             <label className='form-label mb-2 font-18 font-heading fw-600'>
-                              Image (Use comma for multi images. Ex:
-                              image_1.png, image_2.jpg, image_3.png)
+                              Product images
                             </label>
-                            <textarea
-                              onChange={(e) =>
-                                setData({
-                                  ...data,
-                                  images: e.target.value
-                                    .split(",")
-                                    .map((item) => item.trim()),
-                                })
-                              }
-                              name=''
-                              id=''
+                            <input
+                              type='file'
+                              accept='image/jpeg,image/png,image/webp,image/gif'
+                              multiple
+                              onChange={uploadImages}
+                              disabled={fileUploadLoading}
                               className='common-input border'
-                            ></textarea>
+                            />
+                            <small className='d-block mt-2'>
+                              Choose one or more JPG, PNG, WEBP, or GIF images
+                              (up to 5 MB each).
+                            </small>
+                            {data.images.length > 0 && (
+                              <div className='d-flex flex-wrap gap-3 mt-3'>
+                                {data.images.map((image, index) => (
+                                  <div
+                                    key={`${image}-${index}`}
+                                    className='text-center'
+                                  >
+                                    <img
+                                      src={resolveFileUrl(image)}
+                                      alt={`Product ${index + 1}`}
+                                      style={{
+                                        width: 96,
+                                        height: 96,
+                                        objectFit: "cover",
+                                      }}
+                                    />
+                                    <button
+                                      type='button'
+                                      onClick={() => removeImage(image)}
+                                      className='btn btn-sm btn-outline-danger d-block mt-1'
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                           <div className='col-sm-4 col-xs-4'>
                             <label className='form-label mb-2 font-18 font-heading fw-600'>
@@ -321,10 +377,12 @@ const CreateProduct = () => {
                           <div className='col-sm-12 text-end'>
                             <button
                               onClick={productSubmit}
-                              disabled={createProductLoading}
+                              disabled={createProductLoading || fileUploadLoading}
                               className='btn btn-main btn-lg pill mt-4'
                             >
-                              {createProductLoading
+                              {fileUploadLoading
+                                ? "Uploading images..."
+                                : createProductLoading
                                 ? "Loading..."
                                 : "Create Product"}
                             </button>

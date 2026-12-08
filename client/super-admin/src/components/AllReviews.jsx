@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Paginate from "../helper/Paginate";
 import reviewStore from "../store/reviewStore";
 import { useEffect } from "react";
-import { baseURLFile, hostURL } from "../helper/config";
+import { hostURL, resolveFileUrl } from "../helper/config";
 import { formatDate } from "../helper/helper";
 
 const AllReviews = () => {
@@ -55,7 +55,7 @@ const AllReviews = () => {
                   <div className='product-review__top flx-between'>
                     <div className='review_img'>
                       <img
-                        src={`${baseURLFile}/${item?.product?.images?.[0]}`}
+                        src={resolveFileUrl(item?.product?.images?.[0])}
                       />
                       <div>
                         <Link

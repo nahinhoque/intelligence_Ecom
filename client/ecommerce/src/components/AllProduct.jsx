@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import productStore from "../store/productStore";
 import categoryStore from "../store/categoryStore";
 import brandStore from "../store/brandStore";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 import "./AllProduct.css";
 
 const AI_SEARCH_SUGGESTIONS = [
@@ -448,17 +448,17 @@ const AllProduct = () => {
                         {allProducts?.map((item, index) => (
                           <div
                             key={index}
-                            className='col-xl-3 col-lg-4 col-sm-6'
+                            className='col-xl-3 col-lg-4 col-sm-6 product-grid-column'
                           >
-                            <div className='product-item'>
+                            <div className='product-item product-grid-card'>
                               <div className='product-item__thumb d-flex'>
                                 <Link
                                   to={`/product-details?product_id=${item?._id}`}
                                   className='link w-100'
                                 >
                                   <img
-                                    src={`${baseURLFile}/${item?.images?.[0]}`}
-                                    alt=''
+                                    src={resolveFileUrl(item?.images?.[0])}
+                                    alt={item?.title || "Musical instrument"}
                                     className='cover-img'
                                   />
                                 </Link>

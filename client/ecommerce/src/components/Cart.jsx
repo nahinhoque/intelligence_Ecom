@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import cartStore from "../store/cartStore";
 import { useEffect } from "react";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 import { ErrorToast } from "../helper/helper";
 
 const Cart = () => {
@@ -60,7 +60,7 @@ const Cart = () => {
                                   className='link'
                                 >
                                   <img
-                                    src={`${baseURLFile}/${item?.product?.images?.[0]}`}
+                                    src={resolveFileUrl(item?.product?.images?.[0])}
                                     alt=''
                                     className='cover-img'
                                   />

@@ -13,7 +13,7 @@ import categoryStore from "../store/categoryStore";
 import brandStore from "../store/brandStore";
 import { useEffect, useState } from "react";
 import Skeleton from "react-loading-skeleton";
-import { baseURLFile, hostURL } from "../helper/config";
+import { hostURL, resolveFileUrl } from "../helper/config";
 
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml;utf8," +
@@ -174,10 +174,7 @@ const AllProducts = () => {
     if (!firstImg || firstImg === "/placeholder.png" || firstImg === "placeholder.png") {
       return PLACEHOLDER_IMAGE;
     }
-    if (firstImg.startsWith("http://") || firstImg.startsWith("https://")) {
-      return firstImg;
-    }
-    return `${baseURLFile}/${firstImg}`;
+    return resolveFileUrl(firstImg);
   };
 
   const hasMoreThanOnePage = Number(totalProducts || 0) > per_page;

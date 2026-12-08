@@ -1,8 +1,9 @@
 const multer = require("multer");
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 200 * 1024 }, // 200 KB
+    limits: { fileSize: MAX_FILE_SIZE },
     fileFilter: (req, file, cb) => {
         const supportedTypes = [
             "image/jpeg",
@@ -27,7 +28,7 @@ const fileUpload = (req, res, next) => {
             if (err?.code === "LIMIT_FILE_SIZE") {
                 return res.status(400).json({
                     success: false,
-                    message: "File too large! Maximum size is 200 KB.",
+                    message: "File too large! Maximum size is 5 MB.",
                 });
             }
 

@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 
-const EncodeToken = (email, id) => {
+const EncodeToken = (email, id, role) => {
     const key = process.env.JWT_KEY;
     const expire = process.env.JWT_Expire_Time || "24h";
 
@@ -8,7 +8,11 @@ const EncodeToken = (email, id) => {
         throw new Error("JWT_KEY is not defined in environment variables.");
     }
 
-    const payload = { email, id, _id: id };
+    if (!["admin", "user"].includes(role)) {
+        throw new Error("A valid token role is required.");
+    }
+
+    const payload = { email, id, _id: id, role };
     return jwt.sign(payload, key, { expiresIn: expire });
 };
 

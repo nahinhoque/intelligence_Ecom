@@ -4,7 +4,7 @@ import Paginate from "../helper/Paginate";
 import reviewStore from "../store/reviewStore";
 import invoiceStore from "../store/invoiceStore";
 import { useEffect, useState } from "react";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 import { ErrorToast, formatDate, IsEmpty } from "../helper/helper";
 
 const DashboardReview = () => {
@@ -93,7 +93,7 @@ const DashboardReview = () => {
                       <div className='review-product d-flex align-items-center gap-2'>
                         <div className='review-product__thumb flex-shrink-0'>
                           <img
-                            src={`${baseURLFile}/${item?.product?.images?.[0]}`}
+                            src={resolveFileUrl(item?.product?.images?.[0])}
                             alt='review product'
                           />
                         </div>

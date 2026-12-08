@@ -30,10 +30,10 @@ module.exports = async (req, res, next) => {
             });
         }
 
-        const { email, _id, id } = decoded;
+        const { email, _id, id, role } = decoded;
         const userId = _id || id;
 
-        if (!email || !userId) {
+        if (!email || !userId || role !== "user") {
             return res.status(401).json({
                 success: false,
                 message: "Unauthorized: Invalid user token",

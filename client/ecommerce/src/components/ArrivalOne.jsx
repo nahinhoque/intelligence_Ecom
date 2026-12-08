@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import productStore from "../store/productStore";
 import { useEffect } from "react";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 
 const ArrivalOne = () => {
   let { allNewArrivalProducts, newArrivalProductsRequest } = productStore();
@@ -41,7 +41,7 @@ const ArrivalOne = () => {
                     className='link w-100'
                   >
                     <img
-                      src={`${baseURLFile}/${item?.images?.[0]}`}
+                      src={resolveFileUrl(item?.images?.[0])}
                       alt={item?.title || "Musical instrument"}
                       className='cover-img'
                     />

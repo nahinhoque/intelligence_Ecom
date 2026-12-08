@@ -10,7 +10,7 @@ import "swiper/css/thumbs";
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
 import { useEffect, useRef, useState } from "react";
 import productStore from "../store/productStore";
-import { baseURLFile } from "../helper/config";
+import { resolveFileUrl } from "../helper/config";
 import cartStore from "../store/cartStore";
 import { ErrorToast, formatDate, IsEmpty } from "../helper/helper";
 import reviewStore from "../store/reviewStore";
@@ -215,7 +215,7 @@ const ProductDetails = () => {
                             <SwiperSlide key={`main-slide-${img}-${index}`}>
                               <div className='main-product-image mb-3'>
                                 <img
-                                  src={`${baseURLFile}/${img}`}
+                                  src={resolveFileUrl(img)}
                                   alt={product?.title || "Product"}
                                   onError={(e) => {
                                     e.currentTarget.onerror = null;
@@ -241,7 +241,7 @@ const ProductDetails = () => {
                               <SwiperSlide key={`thumb-slide-${img}-${index}`}>
                                 <div className='main-product-image mb-3'>
                                   <img
-                                    src={`${baseURLFile}/${img}`}
+                                    src={resolveFileUrl(img)}
                                     alt={product?.title || "Thumbnail"}
                                     onError={(e) => {
                                       e.currentTarget.onerror = null;
@@ -539,7 +539,7 @@ const ProductDetails = () => {
                           aria-label={`View ${item.title}`}
                         >
                           <img
-                            src={`${baseURLFile}/${item.images?.[0]}`}
+                            src={resolveFileUrl(item.images?.[0])}
                             alt={item.title}
                             className='cover-img'
                           />

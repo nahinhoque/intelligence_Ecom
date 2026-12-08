@@ -95,7 +95,7 @@ exports.login = async (req, res) => {
             });
         }
 
-        const token = EncodeToken(user.email, user._id.toString());
+        const token = EncodeToken(user.email, user._id.toString(), "admin");
 
         // Set cookie and send response
         res.cookie("a__token", token, getCookieOptions(req, true));
@@ -196,7 +196,7 @@ exports.update = async (req, res) => {
             runValidators: true,
         });
 
-        const token = EncodeToken(updatedUser.email, updatedUser._id.toString());
+        const token = EncodeToken(updatedUser.email, updatedUser._id.toString(), "admin");
 
         res.cookie("a__token", token, getCookieOptions(req, true));
 

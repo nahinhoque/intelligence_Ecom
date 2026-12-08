@@ -11,10 +11,10 @@ module.exports = (req, res, next) => {
         });
     }
 
-    const { email, _id, id } = decoded;
+    const { email, _id, id, role } = decoded;
     const adminId = _id || id;
 
-    if (!email || !adminId) {
+    if (!email || !adminId || role !== "admin") {
         return res.status(401).json({
             success: false,
             message: "Unauthorized: Invalid admin token",
