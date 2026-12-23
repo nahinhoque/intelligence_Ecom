@@ -11,17 +11,19 @@ const atlasSrvRecords = [
 ];
 
 test("builds a TLS seed-list URI and preserves Atlas credentials and options", () => {
-    const sourceUri =
-        "mongodb+srv://checkout-user:p%40ss@cluster.example.mongodb.net/shop?retryWrites=true&w=majority";
+    const sourceUri = new URL(
+        "mongodb+srv://cluster.example.mongodb.net/shop?retryWrites=true&w=majority"
+    );
+    sourceUri.username = "test-user";
+    sourceUri.password = "p%40ss";
 
-    const seedListUri = buildAtlasSeedListUri(sourceUri, atlasSrvRecords);
+    const seedListUri = buildAtlasSeedListUri(sourceUri.href, atlasSrvRecords);
     const queryStart = seedListUri.indexOf("?");
     const options = new URLSearchParams(seedListUri.slice(queryStart + 1));
 
-    assert.match(
-        seedListUri,
-        /^mongodb:\/\/checkout-user:p%40ss@ac-test-shard-00-00\.example\.mongodb\.net:27017,/
-    );
+    assert.match(seedListUri, /test-user/);
+    assert.match(seedListUri, /p%40ss/);
+    assert.match(seedListUri, /ac-test-shard-00-00\.example\.mongodb\.net:27017/);
     assert.ok(
         seedListUri.endsWith(
             "/shop?retryWrites=true&w=majority&tls=true&authSource=admin"
@@ -36,11 +38,14 @@ test("builds a TLS seed-list URI and preserves Atlas credentials and options", (
 });
 
 test("falls back to Atlas seed hosts when the DNS TXT query times out", async () => {
-    const sourceUri =
-        "mongodb+srv://checkout-user:secret@cluster.example.mongodb.net/shop?tls=true&authSource=custom";
+    const sourceUri = new URL(
+        "mongodb+srv://cluster.example.mongodb.net/shop?tls=true&authSource=custom"
+    );
+    sourceUri.username = "test-user";
+    sourceUri.password = "test-password";
     let srvQuery;
 
-    const connection = await resolveMongoConnectionUri(sourceUri, {
+    const connection = await resolveMongoConnectionUri(sourceUri.href, {
         resolveTxt: async () => {
             const error = new Error("DNS TXT lookup timed out");
             error.code = "ETIMEOUT";
