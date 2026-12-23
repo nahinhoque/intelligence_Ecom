@@ -10,7 +10,7 @@ const Preloader = () => {
 
   return (
     <>
-      {active  ? (
+      {active ? (
         <div className="loader-mask">
           <div className="loader">
             <div></div>

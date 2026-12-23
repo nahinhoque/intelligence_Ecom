@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { getToken } from "../helper/helper";
 import userStore from "../store/userStore";
 
 const PrivateRoute = ({ children }) => {
@@ -11,17 +10,11 @@ const PrivateRoute = ({ children }) => {
   useEffect(() => {
     (async () => {
       try {
-        await userVerifyRequest();
-        await userRequest();
-        let result = getToken();
-
-        console.log(result);
-
-        if (result) {
-          setIsLogin(true);
-        } else {
-          setIsLogin(false);
+        const isVerified = await userVerifyRequest();
+        if (isVerified) {
+          await userRequest();
         }
+        setIsLogin(isVerified);
       } catch (error) {
         console.log(error);
 

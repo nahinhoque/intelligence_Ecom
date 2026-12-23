@@ -14,6 +14,7 @@ import { resolveFileUrl } from "../helper/config";
 import cartStore from "../store/cartStore";
 import { ErrorToast, formatDate, IsEmpty } from "../helper/helper";
 import reviewStore from "../store/reviewStore";
+import CompareButton from "./CompareButton";
 
 const StarRating = ({ star }) => {
   const rating = Math.max(0, Math.min(5, parseInt(star, 10) || 0));
@@ -450,6 +451,11 @@ const ProductDetails = () => {
                       </div>
                     </div>
                   </div>
+                  {hasProduct && (
+                    <div className='w-100 pt-2'>
+                      <CompareButton product={product} />
+                    </div>
+                  )}
 
                   <ul className='meta-attribute'>
                     <li className='meta-attribute__item'>
@@ -566,12 +572,15 @@ const ProductDetails = () => {
                                 </span>
                               )}
                             </div>
-                            <Link
-                              to={`/product-details?product_id=${item._id}`}
-                              className='btn btn-outline-light btn-sm pill'
-                            >
-                              View
-                            </Link>
+                            <div className='d-flex align-items-center gap-2'>
+                              <CompareButton product={item} />
+                              <Link
+                                to={`/product-details?product_id=${item._id}`}
+                                className='btn btn-outline-light btn-sm pill'
+                              >
+                                View
+                              </Link>
+                            </div>
                           </div>
                         </div>
                       </article>

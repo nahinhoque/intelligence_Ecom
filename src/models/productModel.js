@@ -43,6 +43,34 @@ const DataSchema = new mongoose.Schema(
         size: {
             type: [String]
         },
+        specs: {
+            type: [
+                new mongoose.Schema(
+                    {
+                        key: {
+                            type: String,
+                            required: true,
+                            trim: true,
+                            maxlength: 60,
+                        },
+                        value: {
+                            type: String,
+                            required: true,
+                            trim: true,
+                            maxlength: 200,
+                        },
+                        unit: {
+                            type: String,
+                            trim: true,
+                            maxlength: 20,
+                            default: "",
+                        },
+                    },
+                    { _id: false }
+                ),
+            ],
+            default: [],
+        },
         description: {
             type: String,
             required: [true, "Full description is required"]

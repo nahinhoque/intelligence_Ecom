@@ -8,6 +8,7 @@ import productStore from "../store/productStore";
 import categoryStore from "../store/categoryStore";
 import brandStore from "../store/brandStore";
 import { resolveFileUrl } from "../helper/config";
+import CompareButton from "./CompareButton";
 import "./AllProduct.css";
 
 const AI_SEARCH_SUGGESTIONS = [
@@ -497,12 +498,15 @@ const AllProduct = () => {
                                         : `৳${item?.price}`}
                                     </span>
                                   </div>
-                                  <Link
-                                    to={`/product-details?product_id=${item?._id}`}
-                                    className='btn btn-outline-light btn-sm pill'
-                                  >
-                                    View Product
-                                  </Link>
+                                  <div className='d-flex align-items-center gap-2'>
+                                    <CompareButton product={item} />
+                                    <Link
+                                      to={`/product-details?product_id=${item?._id}`}
+                                      className='btn btn-outline-light btn-sm pill'
+                                    >
+                                      View Product
+                                    </Link>
+                                  </div>
                                 </div>
                               </div>
                             </div>

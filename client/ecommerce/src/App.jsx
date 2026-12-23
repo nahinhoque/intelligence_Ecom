@@ -15,6 +15,9 @@ import ProductDetailsPage from "./pages/ProductDetailsPage";
 import RegisterPage from "./pages/RegisterPage";
 import ReviewPage from "./pages/ReviewPage";
 import PrivateRoute from "./layout/PrivateRoute";
+import AdvisorChat from "./components/AdvisorChat";
+import CompareBar from "./components/CompareBar";
+import ComparePage from "./pages/ComparePage";
 
 function App() {
   return (
@@ -25,6 +28,7 @@ function App() {
         <Route exact path='/' element={<HomePage />} />
         {/* all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no */}
         <Route exact path='/all-products' element={<AllProductPage />} />
+        <Route exact path='/compare' element={<ComparePage />} />
         <Route exact path='/product-details' element={<ProductDetailsPage />} />
         <Route exact path='/contact' element={<ContactPage />} />
 
@@ -93,6 +97,8 @@ function App() {
           }
         />
       </Routes>
+      <CompareBar />
+      <AdvisorChat />
     </BrowserRouter>
   );
 }

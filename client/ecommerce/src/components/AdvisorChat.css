@@ -1,0 +1,408 @@
+.advisor-chat {
+  --advisor-panel: #fff;
+  --advisor-surface: #f5f3f8;
+  --advisor-text: #252238;
+  --advisor-muted: #6f6878;
+  --advisor-border: #e5e0eb;
+  --advisor-accent: #7144bb;
+  --advisor-accent-contrast: #fff;
+  --advisor-chip: #fff;
+  --advisor-chip-text: #553078;
+  --advisor-error: #a12626;
+  --advisor-shadow: 0 14px 50px rgb(29 19 40 / 20%);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  color: var(--advisor-text);
+  font-family: inherit;
+}
+
+/* The storefront's legacy theme applies its dark palette under data-theme="light". */
+:root[data-theme="light"] .advisor-chat {
+  --advisor-panel: #151b2b;
+  --advisor-surface: #20283a;
+  --advisor-text: #f3f4f6;
+  --advisor-muted: #b8c2d0;
+  --advisor-border: #343e52;
+  --advisor-accent: #d7b36c;
+  --advisor-accent-contrast: #17243a;
+  --advisor-chip: #20283a;
+  --advisor-chip-text: #f3f4f6;
+  --advisor-error: #ff9a9a;
+  --advisor-shadow: 0 16px 48px rgb(0 0 0 / 42%);
+}
+
+.advisor-chat__launcher {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--advisor-accent);
+  box-shadow: 0 8px 24px rgb(29 19 40 / 22%);
+  color: var(--advisor-accent-contrast);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.advisor-chat__launcher:hover {
+  box-shadow: 0 10px 28px rgb(29 19 40 / 30%);
+}
+
+.advisor-chat__launcher:focus-visible,
+.advisor-chat__icon-button:focus-visible,
+.advisor-chat__starters button:focus-visible,
+.advisor-chat__product-action:focus-visible,
+.advisor-chat__form button:focus-visible {
+  outline: 3px solid var(--advisor-accent);
+  outline-offset: 3px;
+}
+
+.advisor-chat__panel {
+  position: absolute;
+  right: 0;
+  bottom: 62px;
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - 112px));
+  min-height: min(360px, calc(100dvh - 112px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--advisor-border);
+  border-radius: 18px;
+  background: var(--advisor-panel);
+  box-shadow: var(--advisor-shadow);
+  color: var(--advisor-text);
+  color-scheme: light;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+:root[data-theme="light"] .advisor-chat__panel {
+  color-scheme: dark;
+}
+
+.advisor-chat__header {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--advisor-border);
+  background: var(--advisor-panel);
+}
+
+.advisor-chat__title,
+.advisor-chat__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.advisor-chat__title > div,
+.advisor-chat__product-link > span {
+  display: grid;
+  gap: 3px;
+}
+
+.advisor-chat__title strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.advisor-chat__title span:not(.advisor-chat__avatar) {
+  color: var(--advisor-muted);
+  font-size: 11px;
+}
+
+.advisor-chat__avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--advisor-surface);
+  color: var(--advisor-accent);
+}
+
+.advisor-chat__icon-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--advisor-muted);
+  font: inherit;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.advisor-chat__icon-button:hover:not(:disabled) {
+  background: var(--advisor-surface);
+  color: var(--advisor-text);
+}
+
+.advisor-chat__icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.advisor-chat__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 11px;
+  overflow: auto;
+  padding: 15px;
+  overscroll-behavior: contain;
+}
+
+.advisor-chat__message {
+  max-width: 90%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.advisor-chat__message p {
+  margin: 0;
+}
+
+.advisor-chat__message--assistant {
+  align-self: flex-start;
+  background: var(--advisor-surface);
+  color: var(--advisor-text);
+}
+
+.advisor-chat__message--user {
+  align-self: flex-end;
+  background: var(--advisor-accent);
+  color: var(--advisor-accent-contrast);
+}
+
+.advisor-chat__follow-up {
+  margin-top: 7px !important;
+  font-weight: 650;
+}
+
+.advisor-chat__starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.advisor-chat__starters button {
+  padding: 7px 10px;
+  border: 1px solid var(--advisor-border);
+  border-radius: 16px;
+  background: var(--advisor-chip);
+  color: var(--advisor-chip-text);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.advisor-chat__starters button:hover {
+  border-color: var(--advisor-accent);
+}
+
+.advisor-chat__products {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.advisor-chat__products-label {
+  color: var(--advisor-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.advisor-chat__product {
+  display: grid;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--advisor-border);
+  border-radius: 10px;
+  background: var(--advisor-panel);
+  color: var(--advisor-text);
+}
+
+.advisor-chat__product-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.advisor-chat__product-link img {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 7px;
+  background: var(--advisor-surface);
+  object-fit: cover;
+}
+
+.advisor-chat__product-link strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--advisor-text);
+  font-size: 11px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.advisor-chat__product-link small {
+  color: var(--advisor-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.advisor-chat__product-action {
+  justify-self: start;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--advisor-surface);
+  color: var(--advisor-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.advisor-chat__product-action:hover:not(:disabled) {
+  border-color: var(--advisor-accent);
+}
+
+.advisor-chat__product-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.advisor-chat__status,
+.advisor-chat__error {
+  margin: 0;
+  font-size: 12px;
+}
+
+.advisor-chat__status,
+.advisor-chat__privacy {
+  color: var(--advisor-muted);
+}
+
+.advisor-chat__error {
+  color: var(--advisor-error);
+}
+
+.advisor-chat__form {
+  display: flex;
+  gap: 8px;
+  padding: 11px 13px 7px;
+  border-top: 1px solid var(--advisor-border);
+}
+
+.advisor-chat__form input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--advisor-border);
+  border-radius: 22px;
+  outline: none;
+  background: var(--advisor-panel);
+  color: var(--advisor-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.advisor-chat__form input::placeholder {
+  color: var(--advisor-muted);
+  opacity: 0.85;
+}
+
+.advisor-chat__form input:focus-visible {
+  border-color: var(--advisor-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--advisor-accent) 24%, transparent);
+}
+
+.advisor-chat__form button {
+  display: grid;
+  width: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--advisor-accent);
+  color: var(--advisor-accent-contrast);
+  cursor: pointer;
+}
+
+.advisor-chat__form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.advisor-chat__privacy {
+  margin: 0;
+  padding: 0 14px 10px;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.advisor-chat__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 480px) {
+  .advisor-chat {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .advisor-chat__panel {
+    right: -4px;
+    bottom: 60px;
+    width: calc(100vw - 24px);
+    height: min(650px, calc(100dvh - 96px));
+    min-height: min(340px, calc(100dvh - 96px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advisor-chat__launcher,
+  .advisor-chat__panel {
+    transition: none;
+  }
+}

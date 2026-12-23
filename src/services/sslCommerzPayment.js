@@ -3,6 +3,18 @@ const crypto = require("crypto");
 
 class PaymentVerificationError extends Error {}
 
+const isPaymentProviderConnectionError = (error) =>
+    [
+        "ECONNABORTED",
+        "ECONNREFUSED",
+        "ECONNRESET",
+        "EAI_AGAIN",
+        "EHOSTUNREACH",
+        "ENETUNREACH",
+        "ENOTFOUND",
+        "ETIMEDOUT",
+    ].includes(error?.code);
+
 const toMinorUnits = (value) => {
     const amount = Number(value);
     return Number.isFinite(amount)
@@ -152,6 +164,7 @@ const validateSslCommerzPayment = async (invoice, valId) => {
 
 module.exports = {
     PaymentVerificationError,
+    isPaymentProviderConnectionError,
     isVerifiedPayment,
     validateSslCommerzPayment,
     verifySslCommerzIpn,

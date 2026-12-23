@@ -22,7 +22,7 @@ const Login = () => {
     let res = await userLoginRequest(data);
 
     if (res) {
-      navigate("/dashboard-profile");
+      navigate("/", { replace: true });
     }
   };
   return (

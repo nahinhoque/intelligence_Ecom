@@ -29,8 +29,12 @@ const invoiceStore = create((set) => ({
         return false;
       }
     } catch (error) {
-      console.log(error);
+      console.error("Could not start payment:", error);
       set({ createInvoiceLoading: false });
+      ErrorToast(
+        error?.response?.data?.message ||
+          "Could not start payment. Please try again."
+      );
       return false;
     }
   },

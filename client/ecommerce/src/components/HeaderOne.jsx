@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { FaHouse } from "react-icons/fa6";
+import { FaHouse, FaUser } from "react-icons/fa6";
 import { Link, NavLink } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import cartStore from "../store/cartStore";
 import userStore from "../store/userStore";
+import "./HeaderOne.css";
 
 const HeaderOne = () => {
   const [active, setActive] = useState(false);
@@ -135,6 +136,14 @@ const HeaderOne = () => {
               {/* Light Dark Mode */}
               {user !== null ? (
                 <>
+                  <Link
+                    to='/dashboard-profile'
+                    className='header-profile-icon'
+                    aria-label='Profile'
+                    title='Profile'
+                  >
+                    <FaUser aria-hidden='true' />
+                  </Link>
                   <Link to='/dashboard-profile' className='btn btn-main pill'>
                     <span className='icon-left icon'>
                       <FaHouse className='mb-1' />
@@ -215,12 +224,31 @@ const HeaderOne = () => {
               </li>
             </ul>
             <div className='header-right__inner d-lg-none my-3 gap-1 d-flex flx-align'>
-              <Link to='/register' className='btn btn-main pill'>
-                <span className='icon-left icon'>
-                  <img src='assets/images/icons/user.svg' alt='' />
-                </span>
-                Create Account
-              </Link>
+              {user !== null ? (
+                <>
+                  <Link
+                    to='/dashboard-profile'
+                    className='header-profile-icon'
+                    aria-label='Profile'
+                    title='Profile'
+                  >
+                    <FaUser aria-hidden='true' />
+                  </Link>
+                  <Link to='/dashboard-profile' className='btn btn-main pill'>
+                    <span className='icon-left icon'>
+                      <FaHouse className='mb-1' />
+                    </span>
+                    Dashboard
+                  </Link>
+                </>
+              ) : (
+                <Link to='/register' className='btn btn-main pill'>
+                  <span className='icon-left icon'>
+                    <img src='assets/images/icons/user.svg' alt='' />
+                  </span>
+                  Create Account
+                </Link>
+              )}
             </div>
           </div>
         </div>

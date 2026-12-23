@@ -49,9 +49,8 @@ const ShoppingBreadcrumb = () => {
               </ul>
               <ul className='process-list'>
                 <li
-                  className={`process-list__item ${
-                    location.pathname === "/cart" && "activePage"
-                  } `}
+                  className={`process-list__item ${location.pathname === "/cart" && "activePage"
+                    } `}
                 >
                   <span className='process-list__link'>
                     <div className='icons'>
@@ -69,9 +68,8 @@ const ShoppingBreadcrumb = () => {
                   </span>
                 </li>
                 <li
-                  className={`process-list__item ${
-                    location.pathname === "/cart-personal" && "activePage"
-                  } `}
+                  className={`process-list__item ${location.pathname === "/cart-personal" && "activePage"
+                    } `}
                 >
                   <span className='process-list__link'>
                     <div className='icons'>
@@ -90,9 +88,8 @@ const ShoppingBreadcrumb = () => {
                 </li>
 
                 <li
-                  className={`process-list__item ${
-                    location.pathname === "/cart-thank-you" && "activePage"
-                  } `}
+                  className={`process-list__item ${location.pathname === "/cart-thank-you" && "activePage"
+                    } `}
                 >
                   <span className='process-list__link'>
                     <div className='icons'>

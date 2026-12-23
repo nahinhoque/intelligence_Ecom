@@ -14,6 +14,8 @@ const fileUpload = require("../middlewares/fileUpload.js");
 const fileController = require("../controllers/fileController.js");
 const dashboardSummaryController = require("../controllers/dashboardSummaryController.js");
 const aiProductSearchController = require("../controllers/aiProductSearchController.js");
+const aiAdvisorController = require("../controllers/aiAdvisorController.js");
+const compareController = require("../controllers/compareController.js");
 const router = express.Router();
 
 // Strict rate limiter for login and registration routes
@@ -36,6 +38,28 @@ const aiSearchLimiter = rateLimit({
     message: {
         success: false,
         message: "AI search limit reached. Please try regular search or wait before trying again.",
+    },
+});
+
+const aiAdvisorLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "AI advisor limit reached. Please try again later.",
+    },
+});
+
+const compareSummaryLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "AI comparison limit reached. Please try again later.",
     },
 });
 
@@ -63,6 +87,13 @@ router.get(
     productController.allProduct
 );
 router.post("/ai-product-search", aiSearchLimiter, aiProductSearchController.aiProductSearch);
+router.post("/ai-advisor", aiAdvisorLimiter, aiAdvisorController.chat);
+router.get("/compare", compareController.compareProducts);
+router.post(
+    "/compare/summary",
+    compareSummaryLimiter,
+    compareController.compareSummary
+);
 router.get("/single-product/:id", productController.singleProduct);
 router.get("/related-products/:id", productController.relatedProducts);
 router.put("/update-product/:id", authVerificaitonAdmin, productController.updateProduct);

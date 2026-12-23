@@ -18,6 +18,7 @@ const {
 } = require("../services/invoicePaymentLifecycle.js");
 const {
     PaymentVerificationError,
+    isPaymentProviderConnectionError,
     validateSslCommerzPayment,
     verifySslCommerzIpn,
 } = require("../services/sslCommerzPayment.js");
@@ -233,7 +234,7 @@ exports.createInvoice = async (req, res) => {
 
         const sslResponse = await axios.post(paymentSetting.init_url, form, {
             headers: form.getHeaders(),
-            timeout: 15000,
+            timeout: 25000,
         });
 
         if (
@@ -268,6 +269,18 @@ exports.createInvoice = async (req, res) => {
             return res.status(409).json({
                 success: false,
                 message: "One or more products no longer have enough stock.",
+            });
+        }
+
+        if (isPaymentProviderConnectionError(error)) {
+            console.error(
+                "Could not connect to SSLCommerz:",
+                error.code || error.message
+            );
+            return res.status(503).json({
+                success: false,
+                message:
+                    "Online payment is temporarily unavailable. No payment was taken. Please try again later.",
             });
         }
 

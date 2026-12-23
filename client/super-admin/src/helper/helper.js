@@ -1,7 +1,6 @@
 import { toast } from "react-toastify";
 import moment from "moment";
 import Swal from "sweetalert2";
-import Cookies from "js-cookie";
 import withReactContent from "sweetalert2-react-content";
 const MySwal = withReactContent(Swal);
 let EmailRegx = /\S+@\S+\.\S+/;
@@ -34,13 +33,6 @@ class FormHelper {
       return true;
     }
     return !EmailRegx.test(value);
-  }
-
-  getToken() {
-    const token = Cookies.get("a__token");
-    console.log(token);
-
-    return !!token;
   }
 
   ErrorToast(msg) {
@@ -215,7 +207,6 @@ class FormHelper {
 export const {
   IsEmpty,
   IsEmail,
-  getToken,
   ErrorToast,
   SuccessToast,
   getBase64,

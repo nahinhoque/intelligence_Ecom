@@ -38,6 +38,126 @@
   background: var(--music-brass-deep);
 }
 
+.music-store-home .arrival-product .row > [class*="col-"] {
+  display: flex;
+}
+
+.music-store-home .arrival-product .product-item {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  border: 1px solid var(--music-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(23, 36, 58, 0.06);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.music-store-home .arrival-product .product-item:hover {
+  transform: translateY(-4px);
+  border-color: rgba(180, 134, 59, 0.48);
+  box-shadow: 0 18px 34px rgba(23, 36, 58, 0.12);
+}
+
+.music-store-home .arrival-product .product-item__thumb {
+  width: auto;
+  max-height: none;
+  aspect-ratio: 16 / 10;
+  flex: 0 0 auto;
+  margin: 10px 10px 0;
+  border-radius: 11px;
+  background: #f0f2f3;
+}
+
+.music-store-home .arrival-product .product-item__thumb > a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.music-store-home .arrival-product .product-item__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.music-store-home .arrival-product .product-item__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 16px 16px;
+}
+
+.music-store-home .arrival-product .product-item__title {
+  min-height: 2.7em;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.music-store-home .arrival-product .product-item__title .link {
+  color: var(--music-ink);
+}
+
+.music-store-home .arrival-product .product-item__info {
+  min-height: 24px;
+}
+
+.music-store-home .arrival-product .product-item__author {
+  color: var(--music-muted);
+}
+
+.music-store-home .arrival-product .product-item__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.music-store-home .arrival-product .product-item__bottom > .flx-align {
+  min-height: 28px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.music-store-home .arrival-product .product-item__price {
+  color: var(--music-ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.music-store-home .arrival-product .product-item__prevPrice {
+  color: var(--music-muted);
+}
+
+.music-store-home .arrival-product .product-item__bottom > a {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--music-ink);
+  border-radius: 999px;
+  color: var(--music-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.music-store-home .arrival-product .product-item__bottom > a:hover {
+  transform: translateY(-1px);
+  border-color: var(--music-ink);
+  background: var(--music-ink);
+  color: var(--music-surface);
+}
+
 .music-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -508,6 +628,15 @@
 }
 
 @media (max-width: 575.98px) {
+  .music-store-home .arrival-product .product-item__content {
+    padding: 16px 14px 14px;
+  }
+
+  .music-store-home .arrival-product .product-item__bottom {
+    gap: 10px;
+    padding-top: 12px;
+  }
+
   .music-performance-grid {
     gap: 10px;
   }
@@ -543,12 +672,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .music-store-home .arrival-product .product-item,
+  .music-store-home .arrival-product .product-item__bottom > a,
   .music-performance-card,
   .music-primary-link,
   .music-secondary-link,
   .music-support-panel__link,
   .music-footer-cta {
     transition: none;
+  }
+
+  .music-store-home .arrival-product .product-item:hover,
+  .music-store-home .arrival-product .product-item__bottom > a:hover {
+    transform: none;
   }
 }
 
@@ -649,6 +785,35 @@
   border-top-color: #343e52;
 }
 
+[data-theme="light"] .music-store-home .arrival-product .product-item {
+  border-color: #343e52;
+  background: #20283a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] .music-store-home .arrival-product .product-item:hover {
+  border-color: rgba(215, 179, 108, 0.72);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] .music-store-home .arrival-product .product-item__thumb {
+  background: #171f30;
+}
+
+[data-theme="light"] .music-store-home .arrival-product .product-item__bottom {
+  border-top-color: #39445b;
+}
+
+[data-theme="light"] .music-store-home .arrival-product .product-item__bottom > a {
+  border-color: #aeb9c8;
+}
+
+[data-theme="light"] .music-store-home .arrival-product .product-item__bottom > a:hover {
+  border-color: #d7b36c;
+  background: #d7b36c;
+  color: #17243a;
+}
+
 [data-theme="light"] .music-store-home .music-brand-card__logo span {
   background: #343044;
   color: #e6c98f;
@@ -675,6 +840,26 @@
   border-color: #5141d9;
   background: #5141d9;
   color: #fff;
+}
+
+[data-theme="light"] .music-store-home .popular-category-card {
+  border-color: #343e52;
+  background: #20283a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] .music-store-home .popular-category-card::before {
+  background: #252e42;
+}
+
+[data-theme="light"] .music-store-home .popular-category-card__image {
+  border-color: #46516a;
+  background: #171f30;
+}
+
+[data-theme="light"] .music-store-home .popular-category-card:hover {
+  border-color: rgba(215, 179, 108, 0.72);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="light"] .music-store-home .popular-slider .slick-arrow {

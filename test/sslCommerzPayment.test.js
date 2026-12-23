@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const axios = require("axios");
 const {
     PaymentVerificationError,
+    isPaymentProviderConnectionError,
     isVerifiedPayment,
     validateSslCommerzPayment,
     verifySslCommerzIpn,
@@ -23,6 +24,24 @@ const validResponse = {
     currency_amount: "937.50",
     currency_type: "BDT",
 };
+
+test("recognizes unreachable payment-provider network errors", () => {
+    for (const code of [
+        "ECONNABORTED",
+        "ECONNREFUSED",
+        "ECONNRESET",
+        "EAI_AGAIN",
+        "EHOSTUNREACH",
+        "ENETUNREACH",
+        "ENOTFOUND",
+        "ETIMEDOUT",
+    ]) {
+        assert.equal(isPaymentProviderConnectionError({ code }), true);
+    }
+
+    assert.equal(isPaymentProviderConnectionError({ code: "ERR_BAD_REQUEST" }), false);
+    assert.equal(isPaymentProviderConnectionError(new Error("network error")), false);
+});
 
 const createSignedIpn = (values, password) => {
     const verifyKey = Object.keys(values).join(",");

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import fileStore from "../store/fileStore";
 import { resolveFileUrl } from "../helper/config";
+import ProductSpecsEditor from "./ProductSpecsEditor";
 
 const CreateProduct = () => {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ const CreateProduct = () => {
     stock: 0,
     color: [],
     size: [],
+    specs: [],
     description: "",
     category_id: "",
     brand_id: "",
@@ -65,6 +67,10 @@ const CreateProduct = () => {
       images: current.images.filter((image) => image !== imageUrl),
     }));
   };
+
+  const selectedCategoryName =
+    allCategory?.find((item) => item?._id === data.category_id)
+      ?.category_name || "";
 
   // Validation rules
   const validations = [
@@ -354,6 +360,12 @@ const CreateProduct = () => {
                               className='common-input border'
                             />
                           </div>
+
+                          <ProductSpecsEditor
+                            specs={data.specs}
+                            categoryName={selectedCategoryName}
+                            onChange={(specs) => setData({ ...data, specs })}
+                          />
 
                           <div className='col-12'>
                             <label className='form-label mb-2 font-18 font-heading fw-600'>

@@ -5,7 +5,7 @@ const { EncodeToken } = require("../utility/tokenHelper.js");
 const getCookieOptions = (req, includeMaxAge = true) => {
     const isSecure = req.secure || req.headers["x-forwarded-proto"] === "https";
     const options = {
-        httpOnly: false,
+        httpOnly: true,
         sameSite: isSecure ? "none" : "lax",
         secure: isSecure,
         path: "/",
@@ -107,7 +107,6 @@ exports.login = async (req, res) => {
                 id: user._id,
                 email: user.email,
             },
-            token,
         });
     } catch (error) {
         return res.status(500).json({
@@ -207,7 +206,6 @@ exports.update = async (req, res) => {
                 id: updatedUser._id,
                 email: updatedUser.email,
             },
-            token,
         });
     } catch (error) {
         return res.status(500).json({

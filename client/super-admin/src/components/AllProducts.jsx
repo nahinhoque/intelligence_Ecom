@@ -14,6 +14,7 @@ import brandStore from "../store/brandStore";
 import { useEffect, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { hostURL, resolveFileUrl } from "../helper/config";
+import ProductSpecsEditor from "./ProductSpecsEditor";
 
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml;utf8," +
@@ -77,6 +78,7 @@ const AllProducts = () => {
     stock: 0,
     colorText: "",
     sizeText: "",
+    specs: [],
     description: "",
     category_id: "",
     brand_id: "",
@@ -114,6 +116,7 @@ const AllProducts = () => {
         stock: product?.stock ?? 0,
         colorText: toCommaString(product?.color),
         sizeText: toCommaString(product?.size),
+        specs: Array.isArray(product?.specs) ? product.specs : [],
         description: product?.description || "",
         category_id: product?.category_id || "",
         brand_id: product?.brand_id || "",
@@ -138,6 +141,7 @@ const AllProducts = () => {
       stock: Number(data.stock),
       color: toStringArray(data.colorText),
       size: toStringArray(data.sizeText),
+      specs: data.specs,
       description: value,
       category_id: data.category_id,
       brand_id: data.brand_id,
@@ -178,6 +182,9 @@ const AllProducts = () => {
   };
 
   const hasMoreThanOnePage = Number(totalProducts || 0) > per_page;
+  const selectedCategoryName =
+    allCategory?.find((item) => item?._id === data.category_id)
+      ?.category_name || "";
 
   return (
     <>
@@ -579,6 +586,14 @@ const AllProducts = () => {
                                   className="common-input border"
                                 />
                               </div>
+
+                              <ProductSpecsEditor
+                                specs={data.specs}
+                                categoryName={selectedCategoryName}
+                                onChange={(specs) =>
+                                  setData((current) => ({ ...current, specs }))
+                                }
+                              />
 
                               <div className="col-12">
                                 <label className="form-label mb-2 font-18 font-heading fw-600">

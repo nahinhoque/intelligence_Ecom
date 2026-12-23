@@ -1,14 +1,11 @@
 const mongoose = require("mongoose");
 require("dotenv").config();
 const app = require("./app");
+const { connectDatabase } = require("./src/config/database.js");
 const { expirePendingReservations } = require("./src/services/invoicePaymentLifecycle.js");
 
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
-
-mongoose.connection.on("disconnected", () => {
-  console.warn("MongoDB disconnected");
-});
 
 mongoose.connection.on("reconnected", () => {
   console.log("MongoDB reconnected");
@@ -21,8 +18,7 @@ async function startServer() {
   }
 
   try {
-    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-    console.log("Connected to MongoDB Atlas");
+    await connectDatabase();
 
     const cleanupExpiredReservations = () => {
       expirePendingReservations().catch((err) => {

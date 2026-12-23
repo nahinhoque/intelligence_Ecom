@@ -1,5 +1,9 @@
 const mongoose = require("mongoose");
 const productModel = require("../models/productModel");
+const {
+    normalizeProductSpecs,
+    ProductSpecsValidationError,
+} = require("../services/productSpecs.js");
 const ObjectId = mongoose.Types.ObjectId;
 const RELATED_PRODUCTS_LIMIT = 4;
 
@@ -17,6 +21,7 @@ exports.createProduct = async (req, res) => {
             stock,
             color,
             size,
+            specs,
             description,
             category_id,
             brand_id,
@@ -39,6 +44,21 @@ exports.createProduct = async (req, res) => {
             });
         }
 
+        let normalizedSpecs;
+        try {
+            normalizedSpecs = normalizeProductSpecs(
+                specs === undefined ? [] : specs
+            );
+        } catch (error) {
+            if (error instanceof ProductSpecsValidationError) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message,
+                });
+            }
+            throw error;
+        }
+
         const data = await productModel.create({
             title,
             images,
@@ -50,6 +70,7 @@ exports.createProduct = async (req, res) => {
             stock,
             color,
             size,
+            specs: normalizedSpecs,
             description,
             category_id,
             brand_id,
@@ -357,6 +378,7 @@ exports.updateProduct = async (req, res) => {
             stock,
             color,
             size,
+            specs,
             description,
             category_id,
             brand_id,
@@ -371,6 +393,21 @@ exports.updateProduct = async (req, res) => {
                 success: false,
                 message: "Invalid ID format.",
             });
+        }
+
+        let normalizedSpecs;
+        if (specs !== undefined) {
+            try {
+                normalizedSpecs = normalizeProductSpecs(specs);
+            } catch (error) {
+                if (error instanceof ProductSpecsValidationError) {
+                    return res.status(400).json({
+                        success: false,
+                        message: error.message,
+                    });
+                }
+                throw error;
+            }
         }
 
         if (price !== undefined || discount_price !== undefined || is_discount !== undefined) {
@@ -405,6 +442,7 @@ exports.updateProduct = async (req, res) => {
             stock,
             color,
             size,
+            specs: normalizedSpecs,
             description,
             category_id,
             brand_id,
